@@ -1,6 +1,6 @@
-# Time Tracker
+# stint.
 
-An Angular time tracker built to learn modern Angular (signals, zoneless, new control flow, Signal Forms, `resource`, Vitest), deployed on Vercel and built with a team of Claude Code agents.
+**Stint** is a time tracker for hourly work, built to learn modern Angular (signals, zoneless, new control flow, Signal Forms, `resource`, Vitest), deployed on Vercel and built with a team of Claude Code agents.
 
 - **Plan:** [docs/PLAN.md](docs/PLAN.md)
 - **Your exercises:** [docs/exercises/README.md](docs/exercises/README.md)

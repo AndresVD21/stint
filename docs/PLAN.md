@@ -1,6 +1,6 @@
-# Time Tracker — Build Plan
+# Stint — Build Plan
 
-An Angular time tracker built to learn the modern Angular toolset (signals, zoneless, new control flow, signal forms, `resource`/`httpResource`, Vitest, `@defer`), deployed on Vercel, built by a small team of Claude Code agents in one Nx monorepo.
+**Stint** is an Angular time tracker, built to learn the modern Angular toolset (signals, zoneless, new control flow, signal forms, `resource`/`httpResource`, Vitest, `@defer`), deployed on Vercel, built by a small team of Claude Code agents in one Nx monorepo.
 
 ---
 
@@ -46,7 +46,7 @@ Settings  { defaultRateCents, currency, weekStartsOn: 0|1, rounding: 'none'|6|15
 ### Monorepo (Nx)
 
 ```
-time-tracker/
+stint/
 ├─ apps/
 │  ├─ web/              Angular app → Vercel
 │  ├─ web-e2e/          Playwright end-to-end tests

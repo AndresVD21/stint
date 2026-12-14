@@ -5,24 +5,24 @@ export const appRoutes: Route[] = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Today · Time Tracker',
+    title: 'Today · Stint',
     loadComponent: () => import('@tt/feature-timer').then((m) => m.TimerPage),
   },
   {
     path: 'projects',
-    title: 'Projects · Time Tracker',
+    title: 'Projects · Stint',
     loadComponent: () =>
       import('@tt/feature-projects').then((m) => m.ProjectsPage),
   },
   {
     path: 'entries',
-    title: 'Entries · Time Tracker',
+    title: 'Entries · Stint',
     loadComponent: () =>
       import('@tt/feature-entries').then((m) => m.EntriesPage),
   },
   {
     path: 'reports',
-    title: 'Reports · Time Tracker',
+    title: 'Reports · Stint',
     loadComponent: () =>
       import('@tt/feature-reports').then((m) => m.ReportsPage),
   },

@@ -34,7 +34,7 @@
     }
   ],
   "analytics": false,
-  "name": "time-tracker",
+  "name": "stint",
   "targetDefaults": {
     "@angular/build:application": {
       "cache": true,

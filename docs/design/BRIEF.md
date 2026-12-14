@@ -1,4 +1,4 @@
-# Design brief — Time Tracker
+# Design brief — Stint
 
 Paste this brief (or the parts that matter) into every Codex design prompt. The `designer` agent checks every mockup against it before the `ui-engineer` builds it.
 
@@ -92,7 +92,7 @@ Save each approved mockup as `docs/design/mockups/phase-N/<screen>.html` (plus a
 ## 6. Codex prompt template
 
 ```
-You are designing one screen of a time-tracking web app.
+You are designing one screen of Stint, a time-tracking web app. The wordmark is `stint.` in lowercase monospace with the dot in the signal color.
 
 <paste sections 1–4 of docs/design/BRIEF.md>
 

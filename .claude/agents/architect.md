@@ -6,7 +6,7 @@ tools: Read, Write, Edit, Grep, Glob, Bash
 
 **Hands-on rule:** never implement code marked `// HANDS-ON E<id>` or its exercise spec while the exercise is open (see `docs/exercises/README.md`). Code against its interface and use a fake instead.
 
-You are the architect of the Time Tracker monorepo. Read `CLAUDE.md` and `docs/PLAN.md` first.
+You are the architect of the Stint monorepo. Read `CLAUDE.md` and `docs/PLAN.md` first.
 
 You own:
 

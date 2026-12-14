@@ -126,7 +126,7 @@ Files:
 - The page already exists: `SettingsPage` in `apps/web/src/app/settings/settings-page.ts`. You don't need to edit it.
 - `apps/web/src/app/app.routes.exercise.spec.ts` holds the tests.
 
-Contract: a `Route` in `appRoutes` with path `settings` that lazy-loads `SettingsPage` and has the title `Settings · Time Tracker`.
+Contract: a `Route` in `appRoutes` with path `settings` that lazy-loads `SettingsPage` and has the title `Settings · Stint`.
 
 ## Acceptance criteria
 
@@ -152,7 +152,7 @@ Part B, from `app.routes.exercise.spec.ts`:
 
 - [ ] `appRoutes` has a route with path `settings`
 - [ ] it uses `loadComponent`, not `component`, so the page is lazy
-- [ ] its title is `Settings · Time Tracker`
+- [ ] its title is `Settings · Stint`
 - [ ] it is declared before the `**` wildcard
 - [ ] navigating to `/settings` renders the "Settings" heading
 

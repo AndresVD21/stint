@@ -30,10 +30,10 @@ describe('/settings route (E0)', () => {
     ).toBeUndefined();
   });
 
-  it('sets the page title to "Settings · Time Tracker"', () => {
+  it('sets the page title to "Settings · Stint"', () => {
     const route = settingsRoute();
     expect(route, MISSING).toBeDefined();
-    expect(route?.title).toBe('Settings · Time Tracker');
+    expect(route?.title).toBe('Settings · Stint');
   });
 
   it('is declared before the "**" wildcard, so the wildcard does not swallow it', () => {

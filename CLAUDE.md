@@ -1,4 +1,4 @@
-# Time Tracker — conventions for every agent
+# Stint — conventions for every agent
 
 The plan lives in `docs/PLAN.md`. Read it before starting work. Domain rules in its section 1 are binding; propose an ADR (`docs/adr/`) to change them.
 
