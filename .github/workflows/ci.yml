@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Sets NX_BASE/NX_HEAD so `nx affected` only runs what a change touched.
+      - uses: nrwl/nx-set-shas@v4
+
+      - run: pnpm exec nx format:check
+      - run: pnpm exec nx affected -t lint test build
+
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec nx affected -t e2e

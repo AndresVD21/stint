@@ -1,0 +1,32 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "module": "esnext",
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "isolatedModules": true,
+    "importHelpers": true,
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "experimentalDecorators": true,
+    "paths": {
+      "@tt/domain": ["./libs/domain/src/index.ts"],
+      "@tt/data-access": ["./libs/data-access/src/index.ts"],
+      "@tt/ui": ["./libs/ui/src/index.ts"],
+      "@tt/feature-timer": ["./libs/feature-timer/src/index.ts"],
+      "@tt/feature-projects": ["./libs/feature-projects/src/index.ts"],
+      "@tt/feature-entries": ["./libs/feature-entries/src/index.ts"],
+      "@tt/feature-reports": ["./libs/feature-reports/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

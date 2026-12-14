@@ -1,0 +1,48 @@
+<div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 md:px-8">
+  <header class="flex items-center gap-6 border-b border-line py-4">
+    <a
+      routerLink="/"
+      class="font-mono text-sm font-semibold tracking-tight"
+      aria-label="Time Tracker home"
+    >
+      tt<span class="text-signal">.</span>
+    </a>
+
+    <nav aria-label="Main" class="-mx-2 flex flex-1 gap-1 overflow-x-auto">
+      @for (item of nav; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="bg-surface text-ink"
+        [routerLinkActiveOptions]="{ exact: item.exact }"
+        ariaCurrentWhenActive="page"
+        class="rounded px-2 py-1 text-sm text-muted transition-colors duration-150 hover:text-ink"
+      >
+        {{ item.label }}
+      </a>
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="rounded border border-line px-2 py-1 text-xs text-muted hover:text-ink"
+      [attr.aria-pressed]="theme.theme() === 'dark'"
+      (click)="theme.toggle()"
+    >
+      Dark mode
+    </button>
+  </header>
+
+  <!-- Timer bar: always visible (top on desktop, bottom on mobile). Built in Phase 2. -->
+  <section
+    aria-label="Timer"
+    class="fixed inset-x-0 bottom-0 z-10 flex items-center gap-4 border-t border-line bg-paper px-4 py-3 md:static md:border-t-0 md:border-b md:px-0"
+  >
+    <span class="size-2 rounded-full bg-line" aria-hidden="true"></span>
+    <span class="flex-1 text-sm text-muted">No timer running</span>
+    <span class="font-mono text-2xl tabular-nums text-muted">0:00:00</span>
+  </section>
+
+  <main class="flex-1 pt-8 pb-28 md:pb-12">
+    <router-outlet />
+  </main>
+</div>
