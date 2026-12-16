@@ -49,3 +49,7 @@ Thumbs.db
 __screenshots__/
 vitest.config.*.timestamp*
 .vitest
+
+# Codex (local to each machine)
+AGENTS.md
+.codex/
