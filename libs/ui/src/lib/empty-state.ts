@@ -4,10 +4,14 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 @Component({
   selector: 'tt-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block border-t border-line py-10' },
+  host: { class: 'block border-t border-line pt-8 pb-10' },
   template: `
-    <p class="text-sm font-medium">{{ heading() }}</p>
-    <p class="mt-1 max-w-prose text-sm text-muted"><ng-content /></p>
+    <p class="text-body font-semibold md:text-subhead">{{ heading() }}</p>
+    <p
+      class="mt-1 max-w-prose text-body text-pretty text-muted md:text-subhead"
+    >
+      <ng-content />
+    </p>
   `,
 })
 export class EmptyState {
