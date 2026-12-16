@@ -1,8 +1,11 @@
 /*
  * Design tokens — owned by the designer agent (see docs/design/BRIEF.md).
- * Tailwind turns every --color-*, --font-*, --radius-* token into utilities
- * (bg-paper, text-ink, font-mono, rounded ...). Use ONLY these, never the
- * default Tailwind palette.
+ * Tailwind turns every --color-*, --font-*, --text-*, --radius-* token into
+ * utilities (bg-paper, text-ink, text-body, font-mono, rounded ...). Use ONLY
+ * these, never the default Tailwind palette.
+ *
+ * Contrast figures (WCAG 2) are computed against paper unless noted; keep
+ * them true when a value changes.
  */
 @theme {
   /* Drop Tailwind's default palette so only our tokens exist. */
@@ -12,11 +15,11 @@
   --color-paper: oklch(0.985 0.006 85);
   --color-surface: oklch(0.965 0.008 85);
   --color-line: oklch(0.9 0.01 85);
-  --color-muted: oklch(0.55 0.015 85);
-  --color-ink: oklch(0.22 0.015 85);
+  --color-muted: oklch(0.52 0.015 85); /* 5.3:1 on paper, 5.0:1 on surface */
+  --color-ink: oklch(0.22 0.015 85); /* 16.6:1 */
 
   /* Signal — running state and primary action only */
-  --color-signal: oklch(0.66 0.2 38);
+  --color-signal: oklch(0.57 0.19 36); /* 4.7:1 as text; on-signal 4.7:1 */
   --color-signal-soft: oklch(0.93 0.05 38);
   --color-on-signal: oklch(0.99 0.005 85);
 
@@ -32,13 +35,45 @@
     'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-  /* Shape */
+  /*
+   * Type scale by role, after Apple's text styles (rem, so it follows the
+   * browser text size). Compact screens use body (17 px); wide screens step
+   * down to subhead (15 px), like iPhone vs Mac. Never below caption (12 px).
+   */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.125rem;
+  --text-subhead: 0.9375rem;
+  --text-subhead--line-height: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.375rem;
+  --text-title-2: 1.375rem;
+  --text-title-2--line-height: 1.75rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.125rem;
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 2.5625rem;
+  /* Timer digits: the largest thing on a wide screen. */
+  --text-timer: 2.5rem;
+  --text-timer--line-height: 1;
+
+  /* Shape: one small radius for controls; a larger one only for floating layers. */
   --radius-sm: 4px;
   --radius: 6px;
+  --radius-float: 14px;
+
+  /* Elevation: floating layers only (bars over content, menus, dialogs). */
+  --shadow-float:
+    0 1px 2px oklch(0.22 0.015 85 / 0.06),
+    0 8px 24px oklch(0.22 0.015 85 / 0.08);
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --duration-fast: 150ms;
+
+  /* Layout: height of the compact tab bar, without the safe area. */
+  --spacing-tabbar: 3.5rem;
 }
 
 /* Dark theme: designed, not inverted — warm charcoal, softer signal. */
@@ -46,15 +81,29 @@
   --color-paper: oklch(0.2 0.008 70);
   --color-surface: oklch(0.24 0.009 70);
   --color-line: oklch(0.32 0.01 70);
-  --color-muted: oklch(0.68 0.012 80);
-  --color-ink: oklch(0.94 0.008 85);
+  --color-muted: oklch(0.68 0.012 80); /* 6.3:1 on paper, 5.7:1 on surface */
+  --color-ink: oklch(0.94 0.008 85); /* 15.3:1 */
 
-  --color-signal: oklch(0.7 0.17 40);
+  --color-signal: oklch(0.7 0.17 40); /* 6.4:1 as text; on-signal 6.6:1 */
   --color-signal-soft: oklch(0.33 0.07 40);
   --color-on-signal: oklch(0.18 0.01 70);
 
   --color-ok: oklch(0.7 0.12 150);
   --color-error: oklch(0.68 0.16 27);
+
+  --shadow-float: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px oklch(0 0 0 / 0.35);
+}
+
+/* Increased contrast: stronger hairlines and secondary text, in both themes. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: oklch(0.7 0.012 85);
+    --color-muted: oklch(0.4 0.015 85);
+  }
+  [data-theme='dark'] {
+    --color-line: oklch(0.55 0.01 70);
+    --color-muted: oklch(0.82 0.01 80);
+  }
 }
 
 /* `dark:` variant follows the data-theme attribute, not only the OS setting. */

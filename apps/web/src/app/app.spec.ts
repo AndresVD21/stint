@@ -25,6 +25,16 @@ describe('App shell', () => {
     ]);
   });
 
+  it('names the icon-only theme button and reports its state', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      'header button',
+    );
+    expect(button?.textContent?.trim()).toBe('Dark mode');
+    expect(button?.getAttribute('aria-pressed')).toMatch(/^(true|false)$/);
+  });
+
   it('shows the timer bar', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

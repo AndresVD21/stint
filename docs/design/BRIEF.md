@@ -8,71 +8,61 @@ Paste this brief (or the parts that matter) into every Codex design prompt. The 
 
 Three words: **precise · calm · tactile**.
 
+**Foundations: Apple's Human Interface Guidelines** (ADR 0001). Navigation, controls, type scale, touch targets, contrast and materials follow the HIG, so the app feels at home on a Mac and an iPhone. The personality lives in the content layer: the type pairing, the warm paper and ink, the one signal color, the mono digits and the `stint.` wordmark. Familiar structure, unmistakable details.
+
 ## 2. Anti-goals: the "generic AI app" look we avoid
 
 Reject a mockup if it relies on any of these:
 
 - Purple/indigo → pink/blue gradients, gradient text, glowing blurred blobs
-- Glassmorphism (frosted translucent panels)
+- Glassmorphism in the content layer: frosted cards, panels or dialogs. The only translucent surface is the `material-bar` on bars that float over scrolling content (header, tab bar, timer accessory), and it turns opaque under "reduce transparency"
 - Everything wrapped in `rounded-2xl` cards with soft drop shadows
 - Rows of four identical KPI cards ("Total hours / Projects / Tasks / Revenue")
 - Inter or system font with slate-500 gray text on pure white
 - Emoji or "sparkle" icons; decorative icons next to every label
 - Huge padding with little information; everything centered
 - Pill badges on everything; "pro tip" callouts; hero banners inside an app
-- Default Tailwind palette colors used as-is (`indigo-600`, `slate-*`)
+- Default Tailwind palette colors or sizes used as-is (`indigo-600`, `slate-*`, `text-sm`); use the role tokens
+- Navigation that scrolls sideways or hides sections off-screen on a phone
+- Touch targets under 44 × 44 px on compact screens (28 px minimum on wide screens), text under 12 px, or state shown by color alone
 
 ## 3. Direction
 
-| Area          | Rule                                                                                                                                                                                                                                                                                                        |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Layout**    | Timer bar is always visible (top on desktop, bottom on mobile). Content is lists and tables with hairline dividers, not card grids. Left-aligned. Real information density.                                                                                                                                 |
-| **Color**     | Warm paper-like neutral background (not pure white) and near-black ink. **One signal color** (a vivid vermilion/orange) reserved for "running" state and primary action. The only other colors are **project colors**, used as small dots and bar fills. Green/red only for real status (billable, errors). |
-| **Type**      | One grotesk with character for UI (candidates: General Sans, Satoshi, Manrope, Schibsted Grotesk) + one monospace with tabular figures for every time and money value (candidates: JetBrains Mono, IBM Plex Mono, Geist Mono). Big timer digits are the largest thing on the screen.                        |
-| **Shape**     | One small radius (≈6 px) everywhere; borders (1 px, low contrast) instead of shadows. Shadows only on floating layers (menus, dialogs).                                                                                                                                                                     |
-| **Motion**    | Only where it means something: a slow pulse on the running indicator, digits ticking, 150 ms state transitions. Respects `prefers-reduced-motion`.                                                                                                                                                          |
-| **Icons**     | One thin-stroke set (Lucide or Phosphor), used sparingly — only where a word would be worse.                                                                                                                                                                                                                |
-| **Dark mode** | Designed, not inverted: deep warm charcoal, not pure black; signal color slightly desaturated.                                                                                                                                                                                                              |
-| **Keyboard**  | Visible shortcuts (`S` start/stop, `⌘K` switch task). Focus rings are part of the design, not an afterthought.                                                                                                                                                                                              |
+| Area                | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Layout**          | Two layers. A floating layer (sticky header, tab bar, timer bar) over a content layer of lists and tables with hairline dividers, not card grids. Left-aligned, real information density. Content respects the safe areas (`viewport-fit=cover`, `env(safe-area-inset-*)`).                                                                                                                                                                        |
+| **Navigation**      | Wide (≥ 768 px): one row in the sticky header (wordmark, five sections, theme button). Compact: a bottom **tab bar** with icon + one-word label for all five sections (Today, Projects, Entries, Reports, Settings), never more than five; the header keeps only the wordmark and the theme button. Tabs navigate, they never act. The current section shows by weight and color together, plus `aria-current="page"`.                             |
+| **Timer bar**       | Always visible. Wide: the second row of the sticky header, digits at `text-timer` (40 px), the largest thing on screen. Compact: a floating **accessory** just above the tab bar (like a now-playing bar), `radius-float`, hairline and `shadow-float`. On compact screens the page title is larger than the accessory digits; the Today screen carries hero digits from Phase 2.                                                                  |
+| **Color**           | Warm paper-like neutral background (not pure white) and near-black ink. **One signal color** (vermilion) reserved for "running" state and primary action. The only other colors are **project colors**, used as small dots and bar fills. Green/red only for real status (billable, errors). Every text pair reaches 4.5:1 in both themes (table in section 4).                                                                                    |
+| **Type**            | Schibsted Grotesk for UI, JetBrains Mono with tabular figures for every time and money value. Sizes come from the role scale after Apple's text styles: body 17 px on compact screens, subhead 15 px on wide ones, caption 12 px as the floor; titles are large and bold on compact screens, one step smaller on wide ones (`h1[ttPageTitle]`). Sizes are in rem, so they follow the browser's text size. No light or thin weights for small text. |
+| **Shape**           | One small radius (6 px) for controls and content. `radius-float` (14 px) only on floating layers that sit away from the edges (timer accessory, later menus and popovers). Borders (1 px, low contrast) instead of shadows; `shadow-float` only on floating layers.                                                                                                                                                                                |
+| **Motion**          | Only where it means something: a slow pulse on the running indicator, digits ticking, 150 ms state transitions. Respects `prefers-reduced-motion`.                                                                                                                                                                                                                                                                                                 |
+| **Icons**           | One line set in `tt-icon` (24 px grid, 1.75 px round stroke), used where a word alone would be worse: the compact tab bar and icon-only buttons. Icon-only buttons carry a visually hidden label and a `title`. A filled shape marks an "on" state.                                                                                                                                                                                                |
+| **Appearance**      | Follows the OS (light or dark) until the user chooses with the theme button; the choice is saved and wins. Dark is designed, not inverted: deep warm charcoal, not pure black; signal slightly desaturated. `prefers-contrast: more` strengthens hairlines and secondary text in both themes.                                                                                                                                                      |
+| **Keyboard & a11y** | Visible shortcuts (`S` start/stop, `⌘K` switch task). Focus rings (2 px signal, 2 px offset) are part of the design. A "Skip to content" link comes first. Every region and icon-only control has an accessible name.                                                                                                                                                                                                                              |
 
 ### Quality references (study, don't copy)
 
-Linear (density, keyboard-first), Things 3 (calm hierarchy), Raycast (command palette), Teenage Engineering products (instrument feel, mono numerals), Stripe Dashboard (money tables).
+Apple's Human Interface Guidelines (structure, sizes, materials), Linear (density, keyboard-first), Things 3 (calm hierarchy), Raycast (command palette), Teenage Engineering products (instrument feel, mono numerals), Stripe Dashboard (money tables).
 
-## 4. Starting tokens (`libs/ui/src/styles/theme.css`)
+## 4. Tokens (`libs/ui/src/styles/theme.css`)
 
-Values are a starting point; the `designer` agent updates them from approved mockups.
+The `designer` agent updates them from approved mockups. Use the Tailwind utilities they generate (`bg-paper`, `text-muted`, `text-body`, `rounded-float`, `shadow-float`, `h-tabbar` ...), never raw values.
 
-```css
-@import 'tailwindcss';
+| Token                        | Light                   | Dark                   | Role, contrast                                                   |
+| ---------------------------- | ----------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `paper`                      | `oklch(0.985 0.006 85)` | `oklch(0.2 0.008 70)`  | Page background                                                  |
+| `surface`                    | `oklch(0.965 0.008 85)` | `oklch(0.24 0.009 70)` | Selected nav item, wells                                         |
+| `line`                       | `oklch(0.9 0.01 85)`    | `oklch(0.32 0.01 70)`  | Hairlines (decorative)                                           |
+| `muted`                      | `oklch(0.52 0.015 85)`  | `oklch(0.68 0.012 80)` | Secondary text: 5.3:1 / 6.3:1 on paper, 5.0:1 / 5.7:1 on surface |
+| `ink`                        | `oklch(0.22 0.015 85)`  | `oklch(0.94 0.008 85)` | Primary text: 16.6:1 / 15.3:1                                    |
+| `signal`                     | `oklch(0.57 0.19 36)`   | `oklch(0.7 0.17 40)`   | Running state, primary action, focus ring: 4.7:1 / 6.4:1 as text |
+| `on-signal`                  | `oklch(0.99 0.005 85)`  | `oklch(0.18 0.01 70)`  | Text on signal fills: 4.7:1 / 6.6:1                              |
+| `signal-soft`, `ok`, `error` | see file                | see file               | Tints and real status only                                       |
 
-@theme {
-  /* neutrals — warm */
-  --color-paper: oklch(0.985 0.006 85);
-  --color-surface: oklch(0.965 0.008 85);
-  --color-line: oklch(0.9 0.01 85);
-  --color-muted: oklch(0.55 0.015 85);
-  --color-ink: oklch(0.22 0.015 85);
+Type roles (rem, line height in the file): `caption` 12 · `footnote` 13 · `subhead` 15 · `body` 17 · `title-2` 22 · `title` 28 · `large-title` 34 · `timer` 40 px.
 
-  /* signal — running state & primary action */
-  --color-signal: oklch(0.66 0.2 38);
-  --color-signal-soft: oklch(0.93 0.05 38);
-
-  /* status */
-  --color-ok: oklch(0.62 0.13 150);
-  --color-error: oklch(0.58 0.19 27);
-
-  --font-sans: 'General Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-
-  --radius-sm: 4px;
-  --radius: 6px;
-
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* dark theme overrides the same variables under [data-theme="dark"] */
-```
+Other tokens: `radius-sm` 4 px, `radius` 6 px, `radius-float` 14 px; `shadow-float`; `ease-out`, `duration-fast` 150 ms; `spacing-tabbar` 56 px. The `material-bar` utility (in `apps/web/src/styles.css`) is the only translucent surface.
 
 Every time and money value uses `font-mono tabular-nums`.
 

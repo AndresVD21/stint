@@ -1,22 +1,37 @@
-<div class="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 md:px-8">
-  <header class="flex items-center gap-6 border-b border-line py-4">
+<a
+  href="#main"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-subhead focus:text-paper"
+  >Skip to content</a
+>
+
+<!--
+  Floating layer. Wide: sticky header with the nav and the timer bar.
+  Compact: sticky header (wordmark, theme); the nav becomes a bottom tab bar
+  and the timer bar floats just above it.
+-->
+<div class="sticky top-0 z-20 border-b border-line material-bar">
+  <header class="mx-auto flex h-14 max-w-5xl items-center gap-6 px-4 md:px-8">
     <a
       routerLink="/"
-      class="font-mono text-sm font-semibold tracking-tight"
+      class="-mx-1 inline-flex h-11 items-center rounded px-1 font-mono text-body font-semibold tracking-tight md:h-8"
       aria-label="Stint home"
     >
       stint<span class="text-signal">.</span>
     </a>
 
-    <nav aria-label="Main" class="-mx-2 flex flex-1 gap-1 overflow-x-auto">
+    <nav
+      aria-label="Main"
+      class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line pb-[env(safe-area-inset-bottom)] max-md:material-bar md:static md:flex md:flex-1 md:gap-1 md:border-0 md:pb-0"
+    >
       @for (item of nav; track item.path) {
       <a
         [routerLink]="item.path"
-        routerLinkActive="bg-surface text-ink"
+        routerLinkActive="is-active"
         [routerLinkActiveOptions]="{ exact: item.exact }"
         ariaCurrentWhenActive="page"
-        class="rounded px-2 py-1 text-sm text-muted transition-colors duration-150 hover:text-ink"
+        class="flex h-tabbar flex-col items-center justify-center gap-0.5 rounded text-caption font-medium text-muted transition-colors duration-150 hover:text-ink [&.is-active]:font-semibold [&.is-active]:text-ink md:h-8 md:flex-row md:px-3 md:text-subhead md:font-normal md:hover:bg-surface md:[&.is-active]:bg-surface md:[&.is-active]:font-medium"
       >
+        <tt-icon [name]="item.icon" class="md:hidden" />
         {{ item.label }}
       </a>
       }
@@ -24,27 +39,39 @@
 
     <button
       type="button"
-      class="rounded border border-line px-2 py-1 text-xs text-muted hover:text-ink"
-      [attr.aria-pressed]="theme.theme() === 'dark'"
+      class="-mr-2.5 ml-auto grid size-11 place-items-center rounded text-muted transition-colors duration-150 hover:text-ink aria-pressed:text-ink md:mr-0 md:size-8 md:hover:bg-surface"
+      title="Dark mode"
+      [attr.aria-pressed]="isDark()"
       (click)="theme.toggle()"
     >
-      Dark mode
+      <tt-icon name="moon" [size]="20" [filled]="isDark()" />
+      <span class="sr-only">Dark mode</span>
     </button>
   </header>
 
-  <!-- Timer bar: always visible (top on desktop, bottom on mobile). Built in Phase 2. -->
+  <!-- Timer bar: always visible. Running state and controls arrive in Phase 2. -->
   <section
     aria-label="Timer"
-    class="fixed inset-x-0 bottom-0 z-10 flex items-center gap-4 border-t border-line bg-paper px-4 py-3 md:static md:border-t-0 md:border-b md:px-0"
+    class="fixed inset-x-3 bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+0.5rem)] z-30 flex h-14 items-center gap-3 rounded-float border border-line px-4 shadow-float max-md:material-bar md:static md:mx-auto md:h-auto md:max-w-5xl md:gap-4 md:rounded-none md:border-0 md:px-8 md:pt-1 md:pb-5 md:shadow-none"
   >
-    <span class="size-2 rounded-full bg-line" aria-hidden="true"></span>
-    <span class="flex-1 text-sm text-muted">No timer running</span>
-    <span class="font-mono text-2xl tabular-nums text-muted"
+    <span
+      class="size-2 shrink-0 rounded-full bg-muted opacity-40"
+      aria-hidden="true"
+    ></span>
+    <span class="min-w-0 flex-1 truncate text-subhead text-muted"
+      >No timer running</span
+    >
+    <span
+      class="font-mono text-title-2 font-medium tabular-nums text-muted md:text-timer md:font-normal md:tracking-tight"
       >{{ 0 | duration }}</span
     >
   </section>
-
-  <main class="flex-1 pt-8 pb-28 md:pb-12">
-    <router-outlet />
-  </main>
 </div>
+
+<main
+  id="main"
+  tabindex="-1"
+  class="mx-auto max-w-5xl px-4 pt-6 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+6rem)] outline-none md:px-8 md:pt-10 md:pb-16"
+>
+  <router-outlet />
+</main>

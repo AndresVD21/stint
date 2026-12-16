@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { EmptyState } from '@tt/ui';
+import { EmptyState, PageTitle } from '@tt/ui';
 
 @Component({
   selector: 'tt-reports-page',
-  imports: [EmptyState],
+  imports: [EmptyState, PageTitle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1 class="text-2xl font-semibold tracking-tight">Reports</h1>
+    <h1 ttPageTitle>Reports</h1>
     <tt-empty-state class="mt-6" heading="Nothing to report yet"
       >Totals by day, week, month or any range, and what to bill. Arrives in
       Phase 5.</tt-empty-state

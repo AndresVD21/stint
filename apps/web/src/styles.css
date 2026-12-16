@@ -7,9 +7,37 @@
 /* Tailwind scans these folders for class names used in templates. */
 @source '../../../libs';
 
+/*
+ * Bar material: the one translucent surface, for bars that float over
+ * scrolling content (header, tab bar, timer accessory). Never for content.
+ * Drawn on ::before so the bar itself does not become the containing block
+ * of fixed-position children (backdrop-filter would).
+ */
+@utility material-bar {
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: color-mix(in oklab, var(--color-paper) 86%, transparent);
+    backdrop-filter: saturate(1.4) blur(16px);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    &::before {
+      background-color: var(--color-paper);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+}
+
 @layer base {
   html {
     color-scheme: light;
+    -webkit-text-size-adjust: 100%;
   }
   html[data-theme='dark'] {
     color-scheme: dark;
