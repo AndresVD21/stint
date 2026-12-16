@@ -26,6 +26,11 @@ export const appRoutes: Route[] = [
     loadComponent: () =>
       import('@tt/feature-reports').then((m) => m.ReportsPage),
   },
-  // HANDS-ON E0 — add the lazy /settings route here
+  {
+    path: 'settings',
+    title: 'Settings · Stint',
+    loadComponent: () =>
+      import('./settings/settings-page').then((m) => m.SettingsPage),
+  },
   { path: '**', redirectTo: '' },
 ];

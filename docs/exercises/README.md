@@ -6,7 +6,7 @@ In each phase you write the pieces that carry its key Angular concept. Agents bu
 
 | ID  | Phase | Exercise                                         | Mode   | Status         |
 | --- | ----- | ------------------------------------------------ | ------ | -------------- |
-| E0  | 0     | `DurationPipe` + lazy `/settings` route          | Guided | ⬜ Not started |
+| E0  | 0     | `DurationPipe` + lazy `/settings` route          | Guided | ✅ Done        |
 | E1  | 1     | `roundDuration` + `billableAmount` (TDD)         | Guided | ⬜ Not started |
 | E2a | 2     | `TimerStore` core                                | Guided | ⬜ Not started |
 | E2b | 2     | Tab-title `effect` + `ElapsedDisplay`            | Guided | ⬜ Not started |

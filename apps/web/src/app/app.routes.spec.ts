@@ -1,6 +1,4 @@
-// HANDS-ON E0: exercise spec for the lazy /settings route.
-// Guide: docs/exercises/E0-duration-pipe-and-settings-route.md
-// Run: pnpm exec nx run web:exercise
+// /settings route spec (from exercise E0: docs/exercises/E0-duration-pipe-and-settings-route.md).
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Route } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';

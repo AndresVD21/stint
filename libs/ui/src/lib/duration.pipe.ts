@@ -6,9 +6,18 @@ import { Pipe, PipeTransform } from '@angular/core';
  */
 @Pipe({ name: 'duration' })
 export class DurationPipe implements PipeTransform {
-  // HANDS-ON E0: implement transform. Delete the eslint-disable line below once you use `seconds`.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   transform(seconds: number | null | undefined): string {
-    throw new Error('HANDS-ON E0: not implemented yet');
+    if (seconds == null || Number.isNaN(seconds) || !Number.isFinite(seconds)) {
+      return '';
+    }
+    if (seconds < 0) {
+      return '0:00:00';
+    }
+    const hours = seconds / 60 / 60;
+    const minutes = Math.floor(seconds / 60) % 60;
+    const secondsFixed = Math.floor(seconds % 60);
+    const hoursFixed = Math.floor(hours);
+
+    return `${hoursFixed}:${String(minutes).padStart(2, '0')}:${String(secondsFixed).padStart(2, '0')}`;
   }
 }

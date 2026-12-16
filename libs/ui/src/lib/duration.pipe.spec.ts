@@ -1,6 +1,4 @@
-// HANDS-ON E0: exercise spec for DurationPipe.
-// Guide: docs/exercises/E0-duration-pipe-and-settings-route.md
-// Run: pnpm exec nx run ui:exercise
+// DurationPipe spec (from exercise E0: docs/exercises/E0-duration-pipe-and-settings-route.md).
 import { DurationPipe } from './duration.pipe';
 
 describe('DurationPipe (E0)', () => {
@@ -52,6 +50,18 @@ describe('DurationPipe (E0)', () => {
     });
   });
 
-  // Your turn: add one test of your own here for a case you choose
-  // (for example a boundary such as 3599 or 3600 seconds).
+  describe('handles boundaries', () => {
+    it('return the proper number when the seconds are around the boundary is up', () => {
+      expect(pipe.transform(3600)).toBe('1:00:00');
+    });
+    it('return the proper number when the seconds are around the boundary is down', () => {
+      expect(pipe.transform(3599)).toBe('0:59:59');
+    });
+  });
+
+  describe('renders nothing when infinite', () => {
+    it('returns an empty string for Infinite', () => {
+      expect(pipe.transform(Number.POSITIVE_INFINITY)).toBe('');
+    });
+  });
 });

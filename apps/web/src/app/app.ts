@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ThemeService } from './theme';
+import { DurationPipe } from '@tt/ui';
 
 interface NavItem {
   readonly path: string;
@@ -10,7 +11,7 @@ interface NavItem {
 
 @Component({
   selector: 'tt-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DurationPipe],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

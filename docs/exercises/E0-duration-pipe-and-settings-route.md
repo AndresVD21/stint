@@ -132,33 +132,33 @@ Contract: a `Route` in `appRoutes` with path `settings` that lazy-loads `Setting
 
 Part A, from `duration.pipe.exercise.spec.ts`:
 
-- [ ] `6127` → `"1:42:07"`
-- [ ] `59` → `"0:00:59"` (minutes and seconds are always two digits, hours are not padded)
-- [ ] `0` → `"0:00:00"`
-- [ ] `36000` → `"10:00:00"`
-- [ ] `360000` (100 h) → `"100:00:00"` (hours never wrap into days)
-- [ ] `90.9` → `"0:01:30"` (fractions are floored)
-- [ ] a negative number → `"0:00:00"`
-- [ ] `null` → `""`
-- [ ] `undefined` → `""`
-- [ ] `NaN` → `""`
+- [x] `6127` → `"1:42:07"`
+- [x] `59` → `"0:00:59"` (minutes and seconds are always two digits, hours are not padded)
+- [x] `0` → `"0:00:00"`
+- [x] `36000` → `"10:00:00"`
+- [x] `360000` (100 h) → `"100:00:00"` (hours never wrap into days)
+- [x] `90.9` → `"0:01:30"` (fractions are floored)
+- [x] a negative number → `"0:00:00"`
+- [x] `null` → `""`
+- [x] `undefined` → `""`
+- [x] `NaN` → `""`
 
 Part A, final step (do it after the spec is green; checked in review):
 
-- [ ] The timer bar in `apps/web/src/app/app.html` uses the `duration` pipe instead of the hard-coded `0:00:00`. The existing `apps/web/src/app/app.spec.ts` test "shows the timer bar" still passes.
-- [ ] You added **one test of your own** to `duration.pipe.exercise.spec.ts` for a case you choose. Pick a boundary the given tests don't cover.
+- [x] The timer bar in `apps/web/src/app/app.html` uses the `duration` pipe instead of the hard-coded `0:00:00`. The existing `apps/web/src/app/app.spec.ts` test "shows the timer bar" still passes.
+- [x] You added **one test of your own** to `duration.pipe.exercise.spec.ts` for a case you choose. Pick a boundary the given tests don't cover.
 
 Part B, from `app.routes.exercise.spec.ts`:
 
-- [ ] `appRoutes` has a route with path `settings`
-- [ ] it uses `loadComponent`, not `component`, so the page is lazy
-- [ ] its title is `Settings · Stint`
-- [ ] it is declared before the `**` wildcard
-- [ ] navigating to `/settings` renders the "Settings" heading
+- [x] `appRoutes` has a route with path `settings`
+- [x] it uses `loadComponent`, not `component`, so the page is lazy
+- [x] its title is `Settings · Stint`
+- [x] it is declared before the `**` wildcard
+- [x] navigating to `/settings` renders the "Settings" heading
 
 Part B, final step (checked in review):
 
-- [ ] `pnpm exec nx build web` shows a new lazy chunk for the settings page, and the Initial total stays about the same.
+- [x] `pnpm exec nx build web` shows a new lazy chunk for the settings page, and the Initial total stays about the same.
 
 Run:
 
@@ -240,3 +240,43 @@ Then run the build and find your new lazy chunk.
 2. In `pnpm exec nx serve web`, watch the Network tab while you click **Settings** for the first time and then a second time. When does the chunk download, and does it download again? Then read about [`withPreloading(PreloadAllModules)`](https://angular.dev/api/router/withPreloading) and explain in one sentence what it would change, and why this app might not want it yet.
 
 ## Compare with (added after review)
+
+Reviewed and approved on 2026-12-16. The exercise specs now run in CI as `libs/ui/src/lib/duration.pipe.spec.ts` and `apps/web/src/app/app.routes.spec.ts`.
+
+### Your solution, in short
+
+- **Pipe:** a guard (`seconds == null || Number.isNaN(seconds) || !Number.isFinite(seconds)`) returns `''`, an early return turns negatives into `0:00:00`, then hours, minutes and seconds are each floored from the raw input and padded with `padStart`. You added your own tests for 3599 / 3600 (both sides of the hour boundary) and for `Infinity`, which caught a real gap the given tests missed.
+- **Route:** one `loadComponent` object above `**`, with a relative dynamic import. The build shows a separate `settings-page` lazy chunk, and the Initial total did not grow.
+- **Timer bar:** `{{ 0 | duration }}` with `DurationPipe` in `App.imports`. Phase 2 replaces the literal with a signal.
+
+### Alternative A: normalize once, then split
+
+```ts
+transform(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds)) return '';
+
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  return `${h}:${pad(m)}:${pad(s)}`;
+}
+```
+
+Trade-offs compared with your version:
+
+- **One cleaning step.** `total` is whole and never negative, so the separate `if (seconds < 0)` and the three scattered `Math.floor` calls disappear, along with the `hours` / `hoursFixed` naming split. Every line below `total` can trust its input.
+- **Shorter guard.** `Number.isFinite(NaN)` is `false`, so `!Number.isFinite` already covers `NaN` and both infinities. Your explicit `Number.isNaN` reads more literally, which some teams prefer; it is redundant, not wrong.
+- **What it costs.** The clamp `Math.max(0, …)` hides the "negatives show zero" rule inside an expression. Your early return states that rule as its own line, which is easier to spot when reading. Both are tested by the `-5` case, so either is safe.
+
+### Alternative B: default export for the lazy page
+
+If `settings-page.ts` used `export default class SettingsPage`, the route could drop the `.then`:
+
+```ts
+{ path: 'settings', title: 'Settings · Stint', loadComponent: () => import('./settings/settings-page') }
+```
+
+The router unwraps `default` for you. It is shorter, but this codebase uses named exports everywhere (libraries re-export pages from `index.ts`, and a library can have only one default export), so your `.then((m) => m.SettingsPage)` matches the other four routes. Consistency wins here.
