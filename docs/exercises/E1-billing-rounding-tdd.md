@@ -318,3 +318,46 @@ Watch out for the tempting one-liner `Math.floor((product + 1800) / 3600)`. Read
 2. **A reference check.** Write one test that loops over a few hundred pseudo-random safe inputs (use a fixed seed or a simple formula, not `Math.random`, so a failure can be repeated) and compares `billableAmount` with a `BigInt` version of the same formula written inside the test.
 
 ## Compare with (added after review)
+
+Reviewed and approved on 2026-12-17. The exercise specs now run in CI as `libs/domain/src/lib/billing/round-duration.spec.ts` and `libs/domain/src/lib/billing/billable-amount.spec.ts`, and `internal/not-implemented.ts` is gone.
+
+**Solutions shown on request:** the final fix of `billableAmount` (whole cents with `Math.floor`, then `+ 1` from the leftover) and the `billableAmount` edge-case block (the "rounding pushes over the limit" and "never bills less" tests, plus regrouping the existing ones). `roundDuration`, both input guards, the safe-product check, the `leftover * 2 >= 3600` comparison, the `roundDuration` edge cases, the NaN/Infinity tests, the 9 s half-up test and the `MAX_SAFE_INTEGER` expected value are your own.
+
+### Your solution, in short
+
+- **`roundDuration`:** the guard (`!Number.isSafeInteger(seconds) || seconds < 0`) runs before the `'none'` shortcut, so bad input is rejected for every rule. Then the step length in seconds and `Math.ceil` on the number of steps. The `seconds === 0` branch is harmless but never changes the result: `Math.ceil(0 / step)` is already `0`.
+- **`billableAmount`:** validates the rate, reuses `roundDuration` (which also validates the seconds), multiplies to cent-seconds, refuses an unsafe product, then splits it into whole cents and a leftover and decides half up with `leftover * 2 >= 3600`. No fraction is ever compared or returned.
+- **Your tests:** below / on / above a step for all three rules, `NaN` / `±Infinity` / above the safe limit for both functions, and a hand-computed value exactly at `Number.MAX_SAFE_INTEGER`.
+
+### Alternative A: `roundDuration` with the remainder instead of `Math.ceil`
+
+```ts
+const step = rule * 60;
+const over = seconds % step;
+return over === 0 ? seconds : seconds + (step - over);
+```
+
+Trade-offs compared with your version:
+
+- **No division at all.** Everything is `%`, `+` and `-` on integers, so there is nothing to argue about floats. Your `Math.ceil(seconds / step)` is also exact here (the quotient of two safe integers never lands on the wrong side of a whole number), but that takes a sentence of proof.
+- **Zero needs no thought.** `0 % step === 0`, so `0` comes back unchanged without a special case, exactly like your `Math.ceil` version (which means your `seconds === 0` branch can go in either style).
+- **What it costs.** "How many blocks, rounded up, times the block size" is closer to how a person says the rule, and your version reads that way. The remainder form reads as "pad up to the next multiple", which is one step further from the business sentence.
+
+### Alternative B: `billableAmount` with `BigInt`
+
+```ts
+const product = BigInt(roundDuration(seconds, rounding)) * BigInt(rateCents);
+if (product > BigInt(Number.MAX_SAFE_INTEGER)) {
+  throw new RangeError(
+    `billed seconds x rate is above Number.MAX_SAFE_INTEGER`,
+  );
+}
+const wholeCents = product / 3600n; // BigInt division truncates
+const leftover = product % 3600n;
+return Number(leftover * 2n >= 3600n ? wholeCents + 1n : wholeCents);
+```
+
+Trade-offs:
+
+- **Exact by construction.** `BigInt` has no precision limit, so the product is checked _before_ any digit could be lost, and the division needs no `Math.floor`. Nothing in it depends on knowing how doubles behave.
+- **What it costs.** Every value is converted twice (`BigInt(...)` in, `Number(...)` out), mixing `bigint` and `number` in one expression is a `TypeError` at runtime, and the result must still fit in a `number`, so the safe-limit check stays anyway. With plain numbers and one guard, your version is simpler and just as exact for every input the contract allows. `BigInt` pays off when amounts can really exceed 2^53 (for example, summing many large invoices in minor units of a currency with no decimals).
