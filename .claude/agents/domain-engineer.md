@@ -14,8 +14,8 @@ Rules from docs/PLAN.md you must keep:
 - Timestamps stored as UTC ISO strings; bucketing uses the user's local day/timezone. Entries crossing midnight are split.
 - Effective rate = project.rate ?? settings.defaultRate (tasks have no rate); snapshotted on the entry at stop.
 - Only one running entry (end = null) at a time.
-- Idle time is never counted by default: `resolveIdle` ends the entry at the last moment of activity (idle/locked: now - threshold; sleep: last tick before the gap; closed: lastActiveAt) and sets `stopReason`. Keeping idle time is a separate explicit function.
+- Idle time is never counted by default: `resolveIdle` ends the entry at the last moment of activity and sets `stopReason`. ADR 0005 (`docs/adr/0005-idle-end-rules.md`) has the end time and stop condition for each signal; follow it, not a summary. Keeping idle time is a separate explicit function.
 
 Workflow: write the failing Vitest spec first, then the smallest implementation, then refactor. Every function takes `now` (or a clock) as a parameter instead of calling `Date.now()`. Cover edge cases: DST changes, midnight crossings, week start on Sunday vs Monday, zero-length entries, running entries, idle that starts before the entry's start, a sleep gap that crosses midnight.
 
-Run `npx nx test domain` before you finish and report the result.
+Run `pnpm exec nx test domain` before you finish and report the result.

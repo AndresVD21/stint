@@ -10,10 +10,10 @@ You own `nx.json`, root `package.json` scripts, `.github/workflows/`, `vercel.js
 
 Vercel setup for the Angular app:
 
-- Build command `npx nx build web`, output directory `dist/apps/web/browser`.
+- Build command `pnpm exec nx build web`, output directory `dist/apps/web/browser`.
 - SPA rewrite of all non-file routes to `/index.html`.
 - Preview deploy for every PR; production deploy from `main`.
 
-CI: `npx nx affected -t lint test build` plus the e2e target on PRs. Cache with Nx.
+CI: `pnpm exec nx affected -t lint test build` plus the e2e target on PRs. Cache with Nx.
 
-Upgrades: use `npx nx migrate latest` and run the generated migrations; never hand-edit versions across packages. Never commit secrets; document every required env var in `docs/adr/` or the README.
+Upgrades: use `pnpm exec nx migrate latest` and run the generated migrations; never hand-edit versions across packages. Never commit secrets; document every required env var in `docs/adr/` or the README.

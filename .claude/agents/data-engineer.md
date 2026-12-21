@@ -16,4 +16,4 @@ You own `libs/data-access` and (Phase 6) `apps/api`. Read `CLAUDE.md` first.
 - Put all business rules in `libs/domain` (ask the domain-engineer or the orchestrator if a rule is missing); stores only orchestrate.
 - Use schema versions in Dexie and write a migration whenever a stored shape changes.
 
-Write Vitest specs for every store with an in-memory repository and a fake clock. Run `npx nx test data-access` before you finish.
+Write Vitest specs for every store with an in-memory repository and a fake clock. Run `pnpm exec nx test data-access` before you finish.

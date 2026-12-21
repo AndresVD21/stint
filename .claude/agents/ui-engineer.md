@@ -25,4 +25,4 @@ Styling:
 - Behavior from Angular Aria (combobox, listbox, menu, tabs) and Angular CDK (overlay, dialog); you style them.
 - All time and money values: `font-mono tabular-nums`. Respect `prefers-reduced-motion`.
 
-No business math in components — call `libs/domain` or a store. Run `npx nx test` and `npx nx lint` for the projects you touched before you finish.
+No business math in components — call `libs/domain` or a store. Run `pnpm exec nx test` and `pnpm exec nx lint` for the projects you touched before you finish.

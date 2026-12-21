@@ -10,6 +10,13 @@ The plan lives in `docs/PLAN.md`. Read it before starting work. Domain rules in 
 - Dependency direction is enforced by tags: `domain` ← `data-access` / `ui` ← `feature-*` ← `app`. Never disable the boundary lint rule.
 - Import libraries through their public `index.ts` only (`@tt/domain`, `@tt/data-access`, `@tt/ui`, ...).
 
+## Working agreement
+
+- **Phases:** the architect writes the phase spec with its open questions, then stop for the user's approval. After that, build everything except the user's exercises and open a draft PR.
+- **Scope:** do what was asked. If you notice other work worth doing, list it at the end and leave it alone.
+- **Checks:** test what you changed once, then run the full suite once at the end. Don't re-run passing checks. For billing, idle rules and data migrations, check as much as you need to.
+- **New screens:** before the user sees one, a fresh agent that didn't build it compares phone and desktop screenshots with `docs/design/BRIEF.md`. Two rounds at most; report what is still weak.
+
 ## Ownership
 
 Each agent in `.claude/agents/` owns specific paths (see the table in PLAN.md section 3). Edit outside your paths only if the orchestrator asks; otherwise report what is needed.
@@ -20,7 +27,7 @@ This project is a learning project. The user writes the pieces listed in `docs/e
 
 - Code marked `// HANDS-ON E<id>` and its `*.exercise.spec.ts` belong to the user until the exercise is ✅ Done or ⏭ Skipped. Never implement, "fix" or complete it, and never put the answer in comments, commit messages, PR text or chat.
 - If your work depends on an open exercise, code against its interface and use a fake in your tests.
-- If the user asks about an exercise, explain the concept and give hints one level at a time; give full code only when they explicitly ask for the solution.
+- If the user asks about an exercise, explain the concept and give hints one level at a time. After two stuck rounds, the tutor offers the full solution. Give it only when the user asks for it or accepts that offer.
 
 ## Angular
 
