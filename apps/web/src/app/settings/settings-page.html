@@ -6,6 +6,39 @@
     Idle time
   </h2>
 
+  <div
+    class="border-t border-line py-5 md:flex md:items-center md:justify-between md:gap-6"
+  >
+    <div>
+      <h3 class="text-body font-medium md:text-subhead">Idle detection</h3>
+      <div aria-live="polite" class="mt-1">
+        <p class="flex items-center gap-2 text-body md:text-subhead">
+          <span
+            class="size-2 shrink-0 rounded-full"
+            [class]="
+                capability() === 'granted' ? 'bg-ok' : 'border border-muted'
+              "
+            aria-hidden="true"
+          ></span>
+          {{ detection().state }}
+        </p>
+        <p class="mt-1 text-footnote text-pretty text-muted">
+          {{ detection().text }}
+        </p>
+      </div>
+    </div>
+    @if (capability() === 'prompt') {
+    <button
+      type="button"
+      ttButton="secondary"
+      class="mt-3 md:mt-0"
+      (click)="enableIdleDetection()"
+    >
+      Enable idle detection
+    </button>
+    }
+  </div>
+
   <div class="border-t border-line py-5">
     <label
       for="idle-minutes"
@@ -38,7 +71,8 @@
     </div>
     @if (!minutesError()) {
     <p id="idle-minutes-hint" class="mt-2 text-footnote text-muted">
-      From {{ min }} to {{ max }} minutes.
+      From {{ min }} to {{ max }} minutes. @if (capability() !== 'granted') {
+      While idle detection is off, this only covers sleep and closing Stint. }
     </p>
     }
     <p
@@ -95,39 +129,6 @@
       @if (actionFailed()) { Couldn't save. Try again. }
     </p>
   </fieldset>
-
-  <div
-    class="border-t border-line py-5 md:flex md:items-center md:justify-between md:gap-6"
-  >
-    <div>
-      <h3 class="text-body font-medium md:text-subhead">Idle detection</h3>
-      <div aria-live="polite" class="mt-1">
-        <p class="flex items-center gap-2 text-body md:text-subhead">
-          <span
-            class="size-2 shrink-0 rounded-full"
-            [class]="
-                capability() === 'granted' ? 'bg-ok' : 'border border-muted'
-              "
-            aria-hidden="true"
-          ></span>
-          {{ detection().state }}
-        </p>
-        <p class="mt-1 text-footnote text-pretty text-muted">
-          {{ detection().text }}
-        </p>
-      </div>
-    </div>
-    @if (capability() === 'prompt') {
-    <button
-      type="button"
-      ttButton="secondary"
-      class="mt-3 md:mt-0"
-      (click)="enableIdleDetection()"
-    >
-      Enable idle detection
-    </button>
-    }
-  </div>
 </section>
 } @else if (storageError()) {
 <tt-empty-state class="mt-6" heading="Stint can't save time here"

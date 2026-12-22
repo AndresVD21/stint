@@ -3,6 +3,7 @@
 Build from this document; there are no mockups for this phase. Behaviour comes from `docs/phases/phase-2.md`, look and rules from `BRIEF.md`.
 
 - **Compact** is under 768 px, checked at 390 × 844. **Wide** is `md:` and up.
+- **Large text** is `@max-2xs:`, a container query in rem on the component (under 18 rem, so from about 125 % text on a phone). Side-by-side parts get lines of their own there. Digits, tab labels and the Start/Stop icon button stop growing at a share of the screen width, such as `min(1.375rem,10vw)`.
 - Classes are written compact first. Light and dark use the same classes unless a line says otherwise: the tokens change, the markup doesn't.
 - Copy in `code quotes` or tables is final. `{…}` marks a value.
 
@@ -53,7 +54,7 @@ Never fade text with opacity, except on disabled controls.
 
 ## 2. Buttons
 
-Base: `inline-flex h-11 items-center justify-center gap-2 rounded px-4 text-body font-medium whitespace-nowrap transition-colors duration-150 enabled:active:translate-y-px disabled:opacity-50 md:h-8 md:px-3 md:text-subhead`
+Base: `inline-flex min-h-11 items-center justify-center gap-2 rounded px-4 py-2 text-center text-body font-medium transition-colors duration-150 enabled:active:translate-y-px disabled:opacity-50 md:h-8 md:min-h-0 md:px-3 md:py-0 md:text-subhead md:whitespace-nowrap`. Labels may wrap on compact. Two buttons side by side in equal columns use `px-2 text-balance` there.
 
 | Variant     | Add                                                                                             | Used for                                                    |
 | ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -79,10 +80,10 @@ Look only. The component is the user's to write.
 | Host, change of state  | `transition-colors duration-150`                                     |
 | Size, set by the usage | see below; the component sets no size, so it can't fight its context |
 
-| Where                 | Size classes on the element                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------ |
-| Timer bar             | `min-w-[7ch] text-right text-title-2 font-medium md:text-timer md:font-normal md:tracking-tight` |
-| Today, hero (compact) | `text-timer font-normal tracking-tight`                                                          |
+| Where                 | Size classes on the element                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Timer bar             | `min-w-[7ch] text-right text-[min(1.375rem,10vw)] font-medium md:text-timer md:font-normal md:tracking-tight` |
+| Today, hero (compact) | `text-[min(2.5rem,14vw)] leading-none font-normal tracking-tight`                                             |
 
 - Stopped shows `0:00:00` in muted. Digits are never signal-colored: they are ink when running, and the dot carries the color.
 - `role="timer"` is silent in screen readers, which is right. Don't add `aria-live`.
@@ -101,12 +102,14 @@ Compact   ( ● Write propo… ⌄        0:42:07  [■] )
 | --------------- | ------------------------------------------------------------------------------- | --------------------------------------------- |
 | Container       | As now, but `min-h-14 flex-wrap gap-2 pl-4 pr-1.5` instead of `h-14 gap-3 px-4` | As now, `md:flex-nowrap md:gap-4 md:pb-4`     |
 | Status dot      | `size-2 shrink-0 rounded-full`, `aria-hidden="true"`                            | same                                          |
-| Task picker     | `min-w-0 flex-1`                                                                | same                                          |
+| Task picker     | `min-w-28 flex-1`                                                               | `md:min-w-0`                                  |
 | You were away   | Own line on top: `order-first basis-full h-11 border-b border-line`             | Inline before the digits, `h-8`               |
 | Elapsed display | `text-title-2`                                                                  | `text-timer`                                  |
-| Start / Stop    | Icon only, `size-11 px-0`, icon 20 px filled, hidden label, `title`             | `h-10 px-4`: icon 16 px filled, word, `S` key |
+| Start / Stop    | Icon only, `size-[min(2.75rem,14vw)]`, icon 20 px filled, hidden label, `title` | `h-10 px-4`: icon 16 px filled, word, `S` key |
 
-The compact bar can now be two lines tall: raise the bottom padding of `main` from `6rem` to `8rem` so the last row clears it.
+- Digits and Start/Stop are one group, `ml-auto flex shrink-0 items-center gap-2 md:gap-4`, that never splits. With large text it moves to a second line as a whole.
+- The compact bar can be two or three lines tall: the bottom padding of `main` is `10rem` plus the tab bar, so the last row clears it.
+- Compact: solid paper lies behind the floating bar and the tab bar, and fades out over the last 1.25 rem above the bar, so list text doesn't show in the gaps. It lets taps through (`pointer-events-none`).
 
 **States**
 
@@ -148,7 +151,8 @@ Used in the timer bar and by Assign. One component; the differences are in the l
 | Chevron      | 20 px, `text-muted`, `rotate-180` while open. A plain click target for the field, `aria-hidden="true"`, not a tab stop                                                   |
 
 - Placeholder: `No task`. While open: `Find or create a task`.
-- Closed, the input shows the task name. Opening by click, `⌘K` or `↓` selects that text and lists **everything**; filtering starts with the first keystroke. Closing without a pick restores the name.
+- Compact field: `px-1.5`, and the focus ring is drawn inside it (`-outline-offset-2`), clear of the dot and the digits.
+- Closed, the input shows the task name. While open, a long name shows its start, not its end. Opening by click, `⌘K` or `↓` selects that text and lists **everything**; filtering starts with the first keystroke. Closing without a pick restores the name.
 - Angular Aria doesn't open an editable combobox on click, so the field has to do that.
 - Disabled (not ready, storage failure): hidden or replaced as in section 4, and `⌘K` does nothing.
 
@@ -157,7 +161,7 @@ Used in the timer bar and by Assign. One component; the differences are in the l
 | Property | Compact                                                                                                 | Wide                                                                                                                                     |
 | -------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Position | Above the whole bar, same width: `absolute inset-x-0 bottom-full mb-2` (field wrapper isn't positioned) | Under the field, left edges aligned: wrapper `md:relative`, popup `md:inset-x-auto md:left-0 md:top-full md:bottom-auto md:mt-1 md:mb-0` |
-| Size     | `max-h-80` (320 px)                                                                                     | `w-112 max-h-96`                                                                                                                         |
+| Size     | `max-h-[min(20rem,40dvh)]` (320 px)                                                                     | `w-112 max-h-[min(24rem,60dvh)]`                                                                                                         |
 | Surface  | `z-40 overflow-y-auto overscroll-contain rounded-float border border-line bg-paper p-1.5 shadow-float`  | same                                                                                                                                     |
 
 Opaque, never `material-bar`. It appears at once, without an animation. The order of options is the same when it opens upwards, and the list starts scrolled to the selected option, or to the top. 320 px leaves room for the on-screen keyboard; check it once on a real iPhone.
@@ -263,6 +267,8 @@ Compact   ● Write proposal                 1:42:07
 | Assign   | `quiet` button in the third column, `h-11`, beside the text             | `quiet` button right after `No task`, `h-7 px-2`                                                      |
 | Duration | Last column, right-aligned, `font-mono text-body tabular-nums text-ink` | `md:text-subhead`, right-aligned                                                                      |
 
+**Large text:** two columns, the dot and the rest. Duration and Assign each get a line of their own under the label, left-aligned, and names aren't cut off.
+
 **Project dot:** `size-2 shrink-0 rounded-full`, `aria-hidden="true"`. The project's name always stands beside it.
 
 | Entry        | Dot                                           | Name                      | Project line         |
@@ -290,31 +296,33 @@ Compact   ● Write proposal                 1:42:07
 
 On Today only. `<section aria-label="You were away">`, `rounded border border-line bg-surface p-4`, `md:flex md:items-center md:justify-between md:gap-6`. No icon, no colored edge, no way to close it other than its buttons.
 
-**Message:** one sentence for when, one for why. `text-body text-ink md:text-subhead`; the first sentence is `font-semibold`.
+**Message:** one sentence for what and when, one for why. `text-body text-ink md:text-subhead`; the first sentence is `font-semibold`. It starts with the name of the stopped entry's task, or with `Timer` if it has none. The entry can be from another day (`AwayStore.stoppedTask`). A long name is cut off after one line (`md:max-w-72` on wide); with large text it wraps in full.
 
-| Reason   | Copy                                                   |
-| -------- | ------------------------------------------------------ |
-| `locked` | `Timer stopped at 14:32. Screen locked for 47 min.`    |
-| `idle`   | `Timer stopped at 14:32. No activity for 47 min.`      |
-| `sleep`  | `Timer stopped at 14:32. Asleep for 47 min.`           |
-| `closed` | `Timer stopped at 14:32. Stint was closed for 47 min.` |
+| Reason   | Copy                                                            |
+| -------- | --------------------------------------------------------------- |
+| `locked` | `Write proposal stopped at 14:32. Screen locked for 47 min.`    |
+| `idle`   | `Write proposal stopped at 14:32. No activity for 47 min.`      |
+| `sleep`  | `Write proposal stopped at 14:32. Computer asleep for 47 min.`  |
+| `closed` | `Write proposal stopped at 14:32. Stint was closed for 47 min.` |
 
-- The length is `returnedAt − stoppedAt`. Under one minute: `for less than 1 min`. No `returnedAt` yet: leave out the length (`Screen locked.`, `No activity.`, `Asleep.`, `Stint was closed.`).
-- Another day: `Timer stopped yesterday at 17:32.` or `Timer stopped on 20 Dec at 17:32.`
+- The length is `returnedAt − stoppedAt`. Under one minute: `for less than 1 min`. No `returnedAt` yet: leave out the length (`Screen locked.`, `No activity.`, `Computer asleep.`, `Stint was closed.`).
+- No task: `Timer stopped at 14:32.`
+- Another day: `Write proposal stopped yesterday at 17:32.` or `Write proposal stopped on 20 Dec at 17:32.`
 
 **Buttons,** in this order:
 
 | Variant                                              | `strong`     | `secondary`         | `quiet`         | Extra line under the message (`text-footnote text-muted`)             |
 | ---------------------------------------------------- | ------------ | ------------------- | --------------- | --------------------------------------------------------------------- |
-| `stop`                                               | `Resume`     | `Keep the 47 min`   | `Dismiss`       | none                                                                  |
+| `stop`                                               | `Resume`     | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                 |
 | `ask`                                                | `Keep going` | `Resume without it` | `Stop at 14:32` | `Keep going counts the 47 min. Resume starts a new entry without it.` |
-| `ask`, but something else was tracked since the stop | `Resume`     | `Keep the 47 min`   | `Dismiss`       | none                                                                  |
-| Something is running (either mode)                   | none         | `Keep the 47 min`   | `Dismiss`       | none                                                                  |
+| `ask`, but something else was tracked since the stop | `Resume`     | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                 |
+| Something is running (either mode)                   | none         | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                 |
 
-- Keep is limited by another entry (`keepableUntil` before `returnedAt`): `Keep the first 12 min`.
-- Keep is hidden when `keepableUntil` is null or leaves less than one minute. While something runs, that leaves only Dismiss.
+- Keep is limited by another entry (`keepableUntil` before `returnedAt`): `Keep the first 12 min` and `Keep adds the first 12 min to that entry.`
+- Keep is hidden when `keepableUntil` is null or leaves less than one minute, and so is its extra line. While something runs, that leaves only Dismiss.
 - In `ask` without a length, drop the extra line.
-- Compact: `mt-4 flex flex-wrap gap-2 *:grow`, so buttons fill the width and wrap. Wide: `md:mt-0 md:shrink-0 md:flex-nowrap md:*:grow-0`.
+- Compact, three buttons: the first two in two equal columns, the quiet one below, its text in line with the message. One or two buttons: side by side at their own width, from the left. Large text: one below the other. Wide: one row, right of the message.
+- A choice that fails to save: `Couldn't save. Try again.` in `text-subhead text-error` under the banner, in a permanent `role="alert"`. The banner stays. The same line covers Assign and Dismiss on Today.
 - While a choice is being saved, all buttons are disabled.
 
 **Accessibility:** a permanent `role="status"` element on Today wraps the message only; the section's content goes in and out. The buttons sit outside it, so a screen reader reads the sentence and not a run of labels. The section never takes focus by itself. After a choice, focus moves to the `h1`.
@@ -323,28 +331,28 @@ On Today only. `<section aria-label="You were away">`, `rounded border border-li
 
 One quiet row between hairlines: `border-y border-line py-3 md:flex md:items-center md:justify-between md:gap-6`. Text `text-subhead text-ink`; buttons `mt-2 flex gap-2 md:mt-0`. No icon, no fill, no "tip" label.
 
-| Capability          | Shown when                        | Copy                                                                                                                              | Buttons                                                |
-| ------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `prompt`            | Today has an entry, not dismissed | `Stint can stop the timer when your screen locks or you step away.`                                                               | `secondary` `Enable idle detection`, `quiet` `Dismiss` |
-| `unsupported`       | Same                              | `This browser can't tell when your screen locks or you step away. Chrome and Edge on a computer can. Sleep is detected here too.` | `quiet` `Dismiss`                                      |
-| `granted`, `denied` | Never on Today; see Settings      |                                                                                                                                   |                                                        |
+| Capability          | Shown when                                        | Copy                                                                                                                              | Buttons                                                |
+| ------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `prompt`            | Today has an entry, no away notice, not dismissed | `Stint can stop the timer when your screen locks or you step away.`                                                               | `secondary` `Enable idle detection`, `quiet` `Dismiss` |
+| `unsupported`       | Same                                              | `This browser can't tell when your screen locks or you step away. Chrome and Edge on a computer can. Sleep is detected here too.` | `quiet` `Dismiss`                                      |
+| `granted`, `denied` | Never on Today; see Settings                      |                                                                                                                                   |                                                        |
 
 - Render nothing while `HintsStore.dismissed` is `undefined`, so a dismissed row doesn't flash.
 - `<section aria-label="Idle detection">`. No live region: it isn't urgent. After Dismiss or a permission answer, focus moves to the `h1`.
 
 ## 10. Settings
 
-`h1` `Settings`, then one section. `<h2>` `Idle time`: `text-title-2 font-semibold md:text-body`. The three blocks below are divided by `border-t border-line py-5`, in a `max-w-prose` column. Everything saves as soon as it changes; there is no Save button.
+`h1` `Settings`, then one section. `<h2>` `Idle time`: `text-title-2 font-semibold md:text-body`. Three blocks, in this order: idle detection, number field, radio group. Idle detection comes first because the number depends on it. They are divided by `border-t border-line py-5`, in a `max-w-prose` column. Everything saves as soon as it changes; there is no Save button.
 
 **Number field**
 
-| Part   | Spec                                                                                                                                                                                  |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Label  | `Stop after`, `text-body font-medium md:text-subhead`, above the field                                                                                                                |
-| Input  | `h-11 w-20 rounded border border-muted bg-paper px-3 text-right font-mono text-body tabular-nums text-ink hover:border-ink md:h-8 md:text-subhead`, `type="text" inputmode="numeric"` |
-| Suffix | `minutes without activity`, `text-body text-muted md:text-subhead`, on the same line                                                                                                  |
-| Hint   | `From 2 to 60 minutes.`, `text-footnote text-muted`                                                                                                                                   |
-| Error  | Replaces the hint: `Enter a whole number from 2 to 60. Still using 10 minutes.`, `text-footnote font-medium text-error`; the input's border becomes `border-error`                    |
+| Part   | Spec                                                                                                                                                                                    |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Label  | `Stop after`, `text-body font-medium md:text-subhead`, above the field                                                                                                                  |
+| Input  | `h-11 w-20 rounded border border-muted bg-paper px-3 text-right font-mono text-body tabular-nums text-ink hover:border-ink md:h-8 md:text-subhead`, `type="text" inputmode="numeric"`   |
+| Suffix | `minutes without activity`, `text-body text-muted md:text-subhead`, on the same line                                                                                                    |
+| Hint   | `From 2 to 60 minutes.`, `text-footnote text-muted`. Unless idle detection is `granted`: `From 2 to 60 minutes. While idle detection is off, this only covers sleep and closing Stint.` |
+| Error  | Replaces the hint: `Enter a whole number from 2 to 60. Still using 10 minutes.`, `text-footnote font-medium text-error`; the input's border becomes `border-error`                      |
 
 - Saves on `Enter` or when leaving the field. Errors appear then too, never while typing; they go away as soon as the value is valid.
 - A rejected value stays in the field so it can be corrected. The number after "Still using" is the saved one.
@@ -358,7 +366,7 @@ One quiet row between hairlines: `border-y border-line py-3 md:flex md:items-cen
 | `stop` | `Stop the timer` | `Time away isn't counted. You can add it back when you return.`               |
 | `ask`  | `Ask me`         | `The timer still stops. When you return, you choose if the time away counts.` |
 
-Native radios, `size-5 accent-ink md:size-4`. The whole `<label>` is the target: `flex min-h-11 items-start gap-3 py-2`, `md:min-h-8`, `hover:text-ink`. Arrow keys move the choice, as the browser does.
+Native radios, `size-5 accent-ink md:size-4`. The whole `<label>` is the target: `flex min-h-11 items-start gap-3 py-2`, `md:min-h-8`, `hover:text-ink`. Arrow keys move the choice, as the browser does. A failed save moves the choice back and shows `Couldn't save. Try again.` below, in the error look of the number field.
 
 **Idle detection.** Label `Idle detection`, then the state as a word, with an 8 px dot before it.
 
@@ -397,4 +405,4 @@ Heading in ink: the red line in the timer bar is enough. Only the bar's message 
 - [ ] Light and dark: Today empty, running, each banner variant, picker open; Settings with an error.
 - [ ] One signal-filled button at most, on every screen.
 - [ ] Reduced motion: the running dot is still, not flickering.
-- [ ] 200 % text size: nothing is cut off in the timer bar or the banner.
+- [ ] 390 px at 150 % and 200 % text: no sideways scroll, no overlap, and nothing cut off except a long task name in the timer bar and the picker.

@@ -7,9 +7,9 @@
   <!-- The clicks are for the mouse only: the input does the same with the keyboard. -->
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
   <div
-    class="flex h-11 items-center gap-2 rounded has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal md:h-10"
+    class="flex h-11 items-center gap-2 rounded has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal md:has-[:focus-visible]:outline-offset-2 md:h-10"
     [class]="
-      inBar() ? 'md:px-2 md:hover:bg-surface' : 'border border-muted px-3'
+      inBar() ? 'px-1.5 has-[:focus-visible]:-outline-offset-2 md:px-2 md:hover:bg-surface' : 'border border-muted px-3 has-[:focus-visible]:outline-offset-2'
     "
     (mousedown)="keepFocus($event)"
     (click)="onFieldClick($event)"
@@ -64,8 +64,8 @@
     class="overflow-y-auto overscroll-contain"
     [class]="
       inBar()
-        ? 'absolute inset-x-0 bottom-full z-40 mb-2 max-h-80 rounded-float border border-line bg-paper p-1.5 shadow-float md:inset-x-auto md:top-full md:bottom-auto md:left-0 md:mt-1 md:mb-0 md:max-h-96 md:w-112'
-        : 'max-h-80 md:max-h-96'
+        ? 'absolute inset-x-0 bottom-full z-40 mb-2 max-h-[min(20rem,40dvh)] rounded-float border border-line bg-paper p-1.5 shadow-float md:inset-x-auto md:top-full md:bottom-auto md:left-0 md:mt-1 md:mb-0 md:max-h-[min(24rem,60dvh)] md:w-112'
+        : 'max-h-[min(20rem,40dvh)] md:max-h-[min(24rem,60dvh)]'
     "
     (mousedown)="keepFocus($event)"
   >

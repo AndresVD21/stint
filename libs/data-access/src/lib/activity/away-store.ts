@@ -10,6 +10,7 @@ import {
   type IdleAction,
   type IdleStopReason,
   type IsoUtc,
+  type Task,
   type TimeEntry,
 } from '@tt/domain';
 import { DATABASE, type Repositories } from '../storage/database';
@@ -32,6 +33,8 @@ interface AwayState {
   readonly notice: AwayNotice;
   /** `null` if the entry is gone, or is no longer as the idle stop left it. */
   readonly entry: TimeEntry | null;
+  /** The task of the stopped entry, also if the entry changed since. `null` if it has none. */
+  readonly task: Task | null;
   /** The running entry, and those that ended after the stop. */
   readonly others: readonly TimeEntry[];
 }
@@ -45,6 +48,10 @@ export class AwayStore {
 
   readonly notice: Signal<AwayNotice | null> = computed(
     () => this.stored()?.notice ?? null,
+  );
+  /** The task of the entry that was stopped, which may be from another day. `null` if it has none. */
+  readonly stoppedTask: Signal<Task | null> = computed(
+    () => this.stored()?.task ?? null,
   );
   /**
    * Where "Keep" would end the entry: the domain's `keepableUntil` for
@@ -168,12 +175,14 @@ function keepEnd(
 async function readAwayState({
   entries,
   state,
+  tasks,
 }: Repositories): Promise<AwayState | null> {
   const notice = await state.awayNotice();
   if (!notice) {
     return null;
   }
   const entry = await entries.get(notice.entryId);
+  const task = entry?.taskId ? await tasks.get(entry.taskId) : undefined;
   const running = await entries.running();
   const ended = (await entries.endedAfter(notice.stoppedAt)).filter(
     (other) => other.id !== notice.entryId,
@@ -184,6 +193,7 @@ async function readAwayState({
       entry?.end === notice.stoppedAt && entry.stopReason === notice.reason
         ? entry
         : null,
+    task: task ?? null,
     others: running ? [running, ...ended] : ended,
   };
 }

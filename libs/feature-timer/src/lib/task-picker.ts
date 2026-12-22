@@ -39,7 +39,7 @@ const optionOf = (task: Task) => `task:${task.id}`;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]':
-      'inBar() ? "block min-w-24 flex-1 md:relative md:min-w-0" : "flex flex-col-reverse gap-1.5 md:flex-col"',
+      'inBar() ? "block min-w-28 flex-1 md:relative md:min-w-0" : "flex flex-col-reverse gap-1.5 md:flex-col"',
   },
 })
 export class TaskPicker {
@@ -185,7 +185,9 @@ export class TaskPicker {
     const field = this.field().nativeElement;
     // Not when a keystroke opened it: the next one would replace the first.
     if (field.value === this.name()) {
-      field.select();
+      // Backwards, so that a long name shows its start.
+      field.setSelectionRange(0, field.value.length, 'backward');
+      field.scrollLeft = 0;
     }
   }
 

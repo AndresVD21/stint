@@ -110,6 +110,12 @@ describe('SettingsPage', () => {
     );
     expect(page.root.textContent).toContain(state);
     expect(page.root.querySelectorAll('button')).toHaveLength(buttons);
+    const hint = page.root.querySelector('#idle-minutes-hint')?.textContent;
+    expect(hint?.replace(/\s+/g, ' ').trim()).toBe(
+      capability === 'granted'
+        ? 'From 2 to 60 minutes.'
+        : 'From 2 to 60 minutes. While idle detection is off, this only covers sleep and closing Stint.',
+    );
   });
 
   it('asks for the permission within the click', async () => {

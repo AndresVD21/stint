@@ -12,7 +12,7 @@ import { Button } from '@tt/ui';
   selector: 'tt-idle-hint',
   imports: [Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: '@container block' },
   template: `
     <section
       aria-label="Idle detection"
@@ -26,13 +26,20 @@ import { Button } from '@tt/ui';
           Chrome and Edge on a computer can. Sleep is detected here too.
         }
       </p>
-      <div class="mt-2 flex flex-wrap gap-2 md:mt-0 md:shrink-0 md:flex-nowrap">
+      <div
+        class="mt-2 flex flex-wrap gap-2 @max-2xs:flex-col @max-2xs:items-start md:mt-0 md:shrink-0 md:flex-nowrap"
+      >
         @if (hint() === 'idle-prompt') {
           <button type="button" ttButton="secondary" (click)="enabled.emit()">
             Enable idle detection
           </button>
         }
-        <button type="button" ttButton="quiet" (click)="dismissed.emit()">
+        <button
+          type="button"
+          ttButton="quiet"
+          class="@max-2xs:-ml-4"
+          (click)="dismissed.emit()"
+        >
           Dismiss
         </button>
       </div>

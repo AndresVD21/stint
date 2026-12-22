@@ -191,14 +191,14 @@ describe('TimerPage', () => {
     it('offers Resume, Keep and Dismiss', async () => {
       await banner({});
       expect(message()).toBe(
-        'Timer stopped at 14:00. Screen locked for 47 min.',
+        'Timer stopped at 14:00. Screen locked for 47 min. Keep adds the 47 min to that entry.',
       );
       expect(dom.buttons).toEqual(['Resume', 'Keep the 47 min', 'Dismiss']);
     });
 
     it('asks', async () => {
       await banner({ action: 'ask', reason: 'sleep' });
-      expect(message()).toContain('Asleep for 47 min.');
+      expect(message()).toContain('Computer asleep for 47 min.');
       expect(message()).toContain('Keep going counts the 47 min.');
       expect(dom.buttons).toEqual([
         'Keep going',
@@ -224,6 +224,9 @@ describe('TimerPage', () => {
       async (action) => {
         await banner({ action }, '2026-01-15T14:12:00.000Z', true);
         expect(dom.buttons).toEqual(['Keep the first 12 min', 'Dismiss']);
+        expect(message()).toContain(
+          'Keep adds the first 12 min to that entry.',
+        );
       },
     );
 
@@ -232,11 +235,25 @@ describe('TimerPage', () => {
       async (until) => {
         await banner({}, until);
         expect(dom.buttons).toEqual(['Resume', 'Dismiss']);
+        expect(message()).not.toContain('Keep');
       },
     );
 
+    it('names the task, though its entry is not in the list', async () => {
+      await banner({ stoppedAt: '2026-01-14T17:32:00.000Z' }, null);
+      data.away.stoppedTask.set(proposal);
+      await dom.settle();
+      expect(message()).toMatch(
+        /^Write proposal stopped yesterday at 17:32\. Screen locked for/,
+      );
+      expect(message()).not.toContain('Timer');
+    });
+
     it('leaves out an unknown length and names an earlier day', async () => {
-      await banner({ stoppedAt: '2026-01-14T17:32:00.000Z', returnedAt: null });
+      await banner(
+        { stoppedAt: '2026-01-14T17:32:00.000Z', returnedAt: null },
+        null,
+      );
       expect(message()).toBe(
         'Timer stopped yesterday at 17:32. Screen locked.',
       );
@@ -318,6 +335,7 @@ describe('TimerPage', () => {
     });
 
     it.each([
+      ['an away notice asks first', (d: FakeData) => d.away.notice.set(notice)],
       ['there are no entries', (d: FakeData) => d.entries.today.set([])],
       [
         'the dismissed hints are loading',
@@ -330,7 +348,7 @@ describe('TimerPage', () => {
         fakes.monitor.capability.set('prompt');
         change(fakes);
       });
-      expect(dom.buttons).toEqual([]);
+      expect(dom.all('[aria-label="Idle detection"]')).toEqual([]);
     });
   });
 });

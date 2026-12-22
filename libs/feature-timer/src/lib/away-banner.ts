@@ -11,6 +11,7 @@ import {
   type IdleStopReason,
   type IsoUtc,
   type LocalDate,
+  type Task,
   type TimeZone,
 } from '@tt/domain';
 import { Button, type ButtonVariant } from '@tt/ui';
@@ -27,7 +28,7 @@ interface ChoiceButton {
 const REASONS: Record<IdleStopReason, string> = {
   locked: 'Screen locked',
   idle: 'No activity',
-  sleep: 'Asleep',
+  sleep: 'Computer asleep',
   closed: 'Stint was closed',
 };
 
@@ -40,7 +41,7 @@ const REASONS: Record<IdleStopReason, string> = {
   selector: 'tt-away-banner',
   imports: [Button],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: '@container block' },
   template: `
     @let shown = notice();
     <section
@@ -51,10 +52,20 @@ const REASONS: Record<IdleStopReason, string> = {
           : ''
       "
     >
-      <div role="status">
+      <div role="status" class="min-w-0">
         @if (shown) {
           <p class="text-body text-pretty text-ink md:text-subhead">
-            <span class="font-semibold">{{ stopped() }}</span>
+            <span class="font-semibold">
+              @if (task(); as task) {
+                <span
+                  class="inline-block max-w-full truncate align-bottom @max-2xs:inline @max-2xs:wrap-break-word @max-2xs:whitespace-normal md:max-w-72"
+                  >{{ task.name }}</span
+                >
+              } @else {
+                Timer
+              }
+              {{ stopped() }}
+            </span>
             {{ reason() }}
           </p>
           @if (explanation(); as text) {
@@ -64,12 +75,25 @@ const REASONS: Record<IdleStopReason, string> = {
       </div>
       @if (shown) {
         <div
-          class="mt-4 flex flex-wrap gap-2 *:grow md:mt-0 md:shrink-0 md:flex-nowrap md:*:grow-0"
+          class="-mb-2 mt-4 gap-2 @max-2xs:flex @max-2xs:flex-col @max-2xs:items-stretch md:my-0 md:flex md:shrink-0"
+          [class]="buttons().length > 2 ? 'grid grid-cols-2' : 'flex flex-wrap'"
         >
           @for (button of buttons(); track button.choice) {
             <button
               type="button"
               [ttButton]="button.variant"
+              [size]="
+                buttons().length > 2 && button.variant !== 'quiet'
+                  ? 'half'
+                  : 'regular'
+              "
+              [class]="
+                button.variant !== 'quiet'
+                  ? ''
+                  : buttons().length === 2
+                    ? '@max-2xs:-ml-4 @max-2xs:self-start'
+                    : 'max-md:-ml-4 max-md:justify-self-start @max-2xs:self-start'
+              "
               [disabled]="saving()"
               (click)="chosen.emit(button.choice)"
             >
@@ -83,6 +107,8 @@ const REASONS: Record<IdleStopReason, string> = {
 })
 export class AwayBanner {
   readonly notice = input.required<AwayNotice | null>();
+  /** What the stopped entry was about; `null` if it has no task. */
+  readonly task = input.required<Task | null>();
   readonly keepableUntil = input.required<IsoUtc | null>();
   /** Keep going would run the entry again. Otherwise `ask` offers what `stop` does. */
   readonly canKeepGoing = input.required<boolean>();
@@ -107,6 +133,7 @@ export class AwayBanner {
       : null;
   });
 
+  /** Follows the task's name, or `Timer`. */
   protected readonly stopped = computed(() => {
     const notice = this.notice();
     if (!notice) {
@@ -115,11 +142,11 @@ export class AwayBanner {
     const time = timeOfDay(notice.stoppedAt, this.timezone());
     const day = earlierDay(notice.stoppedAt, this.timezone(), this.today());
     if (!day) {
-      return `Timer stopped at ${time}.`;
+      return `stopped at ${time}.`;
     }
     return day === 'yesterday'
-      ? `Timer stopped yesterday at ${time}.`
-      : `Timer stopped on ${day} at ${time}.`;
+      ? `stopped yesterday at ${time}.`
+      : `stopped on ${day} at ${time}.`;
   });
 
   protected readonly reason = computed(() => {
@@ -135,33 +162,32 @@ export class AwayBanner {
     return `${reason} for ${minutes < 1 ? 'less than 1 min' : minutesText(minutes)}.`;
   });
 
-  protected readonly explanation = computed(() => {
-    const minutes = this.minutes();
-    return this.asks() && minutes
-      ? `Keep going counts the ${minutesText(minutes)}. Resume starts a new entry without it.`
-      : null;
-  });
-
-  private readonly keep = computed<ChoiceButton[]>(() => {
+  /** What Keep would add, such as `47 min` or `first 12 min`; `null` hides Keep. */
+  private readonly keepable = computed(() => {
     const notice = this.notice();
     const until = this.keepableUntil();
-    if (!notice || !until) {
-      return [];
+    if (!notice || !until || this.asks()) {
+      return null;
     }
     const minutes = minutesBetween(notice.stoppedAt, until);
     if (minutes < 1) {
-      return [];
+      return null;
     }
     const limited =
       notice.returnedAt !== null &&
       toEpochSeconds(until) < toEpochSeconds(notice.returnedAt);
-    return [
-      {
-        choice: 'keep',
-        variant: 'secondary-on-surface',
-        label: `Keep the ${limited ? 'first ' : ''}${minutesText(minutes)}`,
-      },
-    ];
+    return `${limited ? 'first ' : ''}${minutesText(minutes)}`;
+  });
+
+  protected readonly explanation = computed(() => {
+    const minutes = this.minutes();
+    if (this.asks()) {
+      return minutes
+        ? `Keep going counts the ${minutesText(minutes)}. Resume starts a new entry without it.`
+        : null;
+    }
+    const keepable = this.keepable();
+    return keepable && `Keep adds the ${keepable} to that entry.`;
   });
 
   protected readonly buttons = computed<readonly ChoiceButton[]>(() => {
@@ -184,9 +210,19 @@ export class AwayBanner {
     const resume: ChoiceButton[] = this.running()
       ? []
       : [{ choice: 'resume', variant: 'strong', label: 'Resume' }];
+    const keepable = this.keepable();
+    const keep: ChoiceButton[] = keepable
+      ? [
+          {
+            choice: 'keep',
+            variant: 'secondary-on-surface',
+            label: `Keep the ${keepable}`,
+          },
+        ]
+      : [];
     return [
       ...resume,
-      ...this.keep(),
+      ...keep,
       { choice: 'dismiss', variant: 'quiet', label: 'Dismiss' },
     ];
   });

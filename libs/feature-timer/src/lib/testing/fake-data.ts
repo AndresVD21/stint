@@ -64,6 +64,7 @@ export class FakeProjectsStore implements Public<ProjectsStore> {
 
 export class FakeAwayStore implements Public<AwayStore> {
   readonly notice = signal<AwayNotice | null>(null);
+  readonly stoppedTask = signal<Task | null>(null);
   readonly keepableUntil = signal<IsoUtc | null>(null);
   readonly canKeepGoing = signal(true);
   readonly answers: string[] = [];

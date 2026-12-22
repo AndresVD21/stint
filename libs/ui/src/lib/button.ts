@@ -3,11 +3,11 @@ import { computed, Directive, input } from '@angular/core';
 /** `signal` is for Start only: never more than one signal fill on screen. */
 export type ButtonVariant =
   'signal' | 'strong' | 'secondary' | 'secondary-on-surface' | 'quiet';
-/** `timer`: Start/Stop in the timer bar, icon only on compact screens. `inline`: inside a list row. */
-export type ButtonSize = 'regular' | 'timer' | 'inline';
+/** `half`: two side by side on a phone. `timer`: Start/Stop in the timer bar, icon only on compact screens. `inline`: inside a list row. */
+export type ButtonSize = 'regular' | 'half' | 'timer' | 'inline';
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded text-body font-medium whitespace-nowrap transition-colors duration-150 enabled:active:translate-y-px disabled:opacity-50 md:text-subhead';
+  'inline-flex items-center justify-center gap-2 rounded text-center text-body font-medium transition-colors duration-150 enabled:active:translate-y-px disabled:opacity-50 md:text-subhead md:whitespace-nowrap';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   signal:
@@ -20,8 +20,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  regular: 'h-11 px-4 md:h-8 md:px-3',
-  timer: 'size-11 shrink-0 md:h-10 md:w-auto md:px-4',
+  regular: 'min-h-11 px-4 py-2 md:h-8 md:min-h-0 md:px-3 md:py-0',
+  half: 'min-h-11 px-2 py-2 text-balance md:h-8 md:min-h-0 md:px-3 md:py-0',
+  // An icon doesn't need to grow with the text: the cap leaves room for the digits.
+  timer: 'size-[min(2.75rem,14vw)] shrink-0 md:h-10 md:w-auto md:px-4',
   inline: 'h-11 px-2 md:h-7',
 };
 

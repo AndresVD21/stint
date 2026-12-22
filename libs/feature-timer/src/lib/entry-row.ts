@@ -32,10 +32,7 @@ const DIALOG_HEIGHT = 480;
   imports: [Button, DurationPipe, TaskPicker],
   templateUrl: './entry-row.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class:
-      'grid grid-cols-[0.5rem_minmax(0,1fr)_auto_auto] gap-x-3 py-3 md:min-h-11 md:grid-cols-[0.5rem_minmax(0,1fr)_auto_7rem_5.5rem] md:items-center md:gap-x-4 md:py-2',
-  },
+  host: { class: 'relative block' },
 })
 export class EntryRow {
   private readonly document = inject(DOCUMENT);
@@ -51,6 +48,7 @@ export class EntryRow {
   readonly created = output<string>();
 
   private readonly name = viewChild.required<ElementRef<HTMLElement>>('name');
+  private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');
   private readonly assignButton = viewChild('assignButton', {
     read: ElementRef<HTMLElement>,
   });
@@ -97,7 +95,7 @@ export class EntryRow {
     if (
       !active ||
       active === this.document.body ||
-      button?.parentElement?.contains(active)
+      this.dialog()?.nativeElement.contains(active)
     ) {
       button?.focus();
     }

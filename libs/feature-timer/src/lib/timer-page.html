@@ -10,7 +10,7 @@
 <div class="mt-1 md:hidden" aria-hidden="true" [class.invisible]="!day()">
   <!-- E2b: replace this span with tt-elapsed-display. -->
   <span
-    class="font-mono text-timer font-normal tracking-tight whitespace-nowrap tabular-nums transition-colors duration-150"
+    class="font-mono text-[min(2.5rem,14vw)] leading-none font-normal tracking-tight whitespace-nowrap tabular-nums transition-colors duration-150"
     [class]="isRunning() ? 'text-ink' : 'text-muted'"
     >{{ elapsed() | duration }}</span
   >
@@ -19,6 +19,7 @@
 @if (day(); as day) {
 <tt-away-banner
   [notice]="notice()"
+  [task]="stoppedTask()"
   [keepableUntil]="keepableUntil()"
   [canKeepGoing]="canKeepGoing()"
   [running]="isRunning()"
@@ -38,7 +39,9 @@
   (dismissed)="dismissHint(hint)"
 />
 } @if (rows().length > 0) {
-<div class="mt-6 flex items-baseline justify-between border-b border-line pb-2">
+<div
+  class="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line pb-2"
+>
   <h2 class="text-body font-semibold md:text-subhead">Total today</h2>
   <p class="font-mono text-title-2 font-medium text-ink tabular-nums">
     {{ total() | duration }}

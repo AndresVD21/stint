@@ -61,6 +61,7 @@ export class TimerPage {
   protected readonly total = this.entries.todayTotal;
   protected readonly groups = this.projects.groups;
   protected readonly notice = this.away.notice;
+  protected readonly stoppedTask = this.away.stoppedTask;
   protected readonly keepableUntil = this.away.keepableUntil;
   protected readonly canKeepGoing = this.away.canKeepGoing;
   protected readonly storageError = this.runtime.storageError;
@@ -75,7 +76,8 @@ export class TimerPage {
 
   protected readonly hint = computed<HintId | null>(() => {
     const dismissed = this.hints.dismissed();
-    if (!dismissed || this.rows().length === 0) {
+    // One question at a time: the away notice comes first.
+    if (!dismissed || this.notice() || this.rows().length === 0) {
       return null;
     }
     const capability = this.monitor.capability();

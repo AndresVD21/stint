@@ -1,5 +1,5 @@
 import type { TimeEntry } from '@tt/domain';
-import { setupTabs, type TestTab } from '../testing/test-tabs';
+import { seed, setupTabs, testTask, type TestTab } from '../testing/test-tabs';
 import type { AwayNotice } from './away-store';
 
 const at = (time: string) => `2026-01-15T${time}.000Z`;
@@ -60,6 +60,32 @@ describe('AwayStore', () => {
     expect(tab.away.keepableUntil()).toBeNull();
     await tab.away.keep();
     expect(await tab.running()).toBeNull();
+  });
+
+  describe('stoppedTask', () => {
+    it('is the task of the stopped entry, also from another day', async () => {
+      await seed(tabs.name, { tasks: [testTask('t1', { projectId: 'p1' })] });
+      const tab = tabs.open();
+      const start = '2026-01-10T13:00:00.000Z';
+      const end = '2026-01-10T14:00:00.000Z';
+      await tab.save({ ...STOPPED, start, end });
+      await saveNotice(tab, { ...NOTICE, stoppedAt: end });
+      await showsNotice(tab);
+      expect(tab.away.stoppedTask()?.name).toBe('t1');
+      await tab.away.dismiss();
+      await vi.waitFor(() => expect(tab.away.stoppedTask()).toBeNull());
+    });
+
+    it('is null for an entry without a task', async () => {
+      const tab = tabs.open();
+      await tab.save({
+        ...other('a', '13:00:00', '14:00:00'),
+        stopReason: 'locked',
+      });
+      await saveNotice(tab, NOTICE);
+      await showsNotice(tab);
+      expect(tab.away.stoppedTask()).toBeNull();
+    });
   });
 
   describe('keepableUntil', () => {
