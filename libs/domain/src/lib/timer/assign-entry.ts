@@ -1,4 +1,3 @@
-import { notImplemented } from '../internal/not-implemented';
 import type { Project } from '../models/project';
 import type { Task } from '../models/task';
 import type { TimeEntry } from '../models/time-entry';
@@ -21,5 +20,23 @@ export function assignEntry(
   task: Pick<Task, 'id' | 'projectId'>,
   project?: Pick<Project, 'id' | 'hourlyRateCents' | 'currency'>,
 ): TimeEntry {
-  return notImplemented(entry, task, project);
+  if (entry.taskId !== undefined || entry.projectId !== undefined) {
+    throw new Error(`Entry ${entry.id} already has a task or project`);
+  }
+  if (project && project.id !== task.projectId) {
+    throw new Error(
+      `Rate project ${project.id} is not the project of the task`,
+    );
+  }
+  // `!= null`: rows read from storage may carry `null` for "no rate".
+  const newRate =
+    entry.end !== null && project?.hourlyRateCents != null
+      ? { rateCentsSnapshot: project.hourlyRateCents }
+      : {};
+  return {
+    ...entry,
+    taskId: task.id,
+    ...(task.projectId !== undefined ? { projectId: task.projectId } : {}),
+    ...newRate,
+  };
 }

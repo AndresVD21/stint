@@ -87,9 +87,6 @@ export function startTimer(
   now: IsoUtc,
   ctx: StartTimerContext,
 ): StartTimerResult {
-  if (next.taskId !== undefined && !next.projectId) {
-    throw new Error('A taskId requires a projectId');
-  }
   if (running && running.end !== null) {
     throw new Error(`Entry ${running.id} is not running`);
   }

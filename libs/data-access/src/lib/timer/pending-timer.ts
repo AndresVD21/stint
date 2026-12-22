@@ -1,6 +1,5 @@
-import { Injectable, type Signal } from '@angular/core';
-import type { NewEntryInput, Seconds, TimeEntry } from '@tt/domain';
-import { notImplemented } from '../internal/not-implemented';
+import { Injectable, signal, type Signal } from '@angular/core';
+import type { Seconds, TimeEntry } from '@tt/domain';
 import type { Timer } from './timer';
 
 /**
@@ -10,22 +9,30 @@ import type { Timer } from './timer';
  */
 @Injectable({ providedIn: 'root' })
 export class PendingTimer implements Timer {
-  readonly running: Signal<TimeEntry | null> = notImplemented();
-  readonly elapsed: Signal<Seconds> = notImplemented();
+  readonly running: Signal<TimeEntry | null> = signal(null).asReadonly();
+  readonly elapsed: Signal<Seconds> = signal(0).asReadonly();
 
-  start(next?: NewEntryInput): Promise<void> {
-    return notImplemented(next);
+  start(): Promise<void> {
+    return this.notConnected();
   }
 
   stop(): Promise<void> {
-    return notImplemented();
+    return this.notConnected();
   }
 
-  switch(next: NewEntryInput): Promise<void> {
-    return notImplemented(next);
+  switch(): Promise<void> {
+    return this.notConnected();
   }
 
-  sync(running: TimeEntry | null): void {
-    notImplemented(running);
+  sync(): void {
+    // Nothing to update: this timer never runs.
+  }
+
+  private notConnected(): Promise<never> {
+    return Promise.reject(
+      new Error(
+        'The timer is not connected yet: finish exercise E2a, then provide TIMER with TimerStore in app.config.ts',
+      ),
+    );
   }
 }

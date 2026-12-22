@@ -1,6 +1,5 @@
-import type { WritableSignal } from '@angular/core';
+import { signal, type WritableSignal } from '@angular/core';
 import type { NewEntryInput, Seconds, TimeEntry } from '@tt/domain';
-import { notImplemented } from '../internal/not-implemented';
 import type { Timer } from '../timer/timer';
 
 export type FakeTimerCall =
@@ -11,23 +10,35 @@ export type FakeTimerCall =
 
 /** Tests set the signals themselves. The methods only record the call and resolve. */
 export class FakeTimer implements Timer {
-  readonly running: WritableSignal<TimeEntry | null> = notImplemented();
-  readonly elapsed: WritableSignal<Seconds> = notImplemented();
-  readonly calls: readonly FakeTimerCall[] = notImplemented();
+  readonly running: WritableSignal<TimeEntry | null> = signal(null);
+  readonly elapsed: WritableSignal<Seconds> = signal(0);
+  private readonly recorded: FakeTimerCall[] = [];
+
+  /** Every call so far, oldest first. */
+  get calls(): readonly FakeTimerCall[] {
+    return [...this.recorded];
+  }
 
   start(next?: NewEntryInput): Promise<void> {
-    return notImplemented(next);
+    return this.record(
+      next === undefined ? { method: 'start' } : { method: 'start', next },
+    );
   }
 
   stop(): Promise<void> {
-    return notImplemented();
+    return this.record({ method: 'stop' });
   }
 
   switch(next: NewEntryInput): Promise<void> {
-    return notImplemented(next);
+    return this.record({ method: 'switch', next });
   }
 
   sync(running: TimeEntry | null): void {
-    notImplemented(running);
+    this.record({ method: 'sync', running });
+  }
+
+  private record(call: FakeTimerCall): Promise<void> {
+    this.recorded.push(call);
+    return Promise.resolve();
   }
 }

@@ -1,6 +1,8 @@
-import { notImplemented } from '../internal/not-implemented';
+import { normalizeInstant } from '../internal/validate';
 import type { IsoUtc } from '../models/primitives';
 import type { TimeEntry } from '../models/time-entry';
+import { fromEpochSeconds, toEpochSeconds } from '../time/instant';
+import { assertIdleStopped } from './idle';
 
 /**
  * "Keep going" (ADR 0008): runs an idle-stopped entry again, as if it had never
@@ -11,7 +13,10 @@ import type { TimeEntry } from '../models/time-entry';
  * idle/locked/sleep/closed.
  */
 export function reopenEntry(entry: TimeEntry, now: IsoUtc): TimeEntry {
-  return notImplemented(entry, now);
+  assertIdleStopped(entry);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- left out of the result
+  const { stopReason, rateCentsSnapshot, ...rest } = entry;
+  return { ...rest, end: null, lastActiveAt: normalizeInstant(now) };
 }
 
 /**
@@ -28,5 +33,20 @@ export function keepableUntil(
   others: readonly TimeEntry[],
   until: IsoUtc,
 ): IsoUtc | null {
-  return notImplemented(stopped, others, until);
+  if (stopped.end === null) {
+    throw new Error(`Entry ${stopped.id} is still running`);
+  }
+  const stoppedEnd = toEpochSeconds(stopped.end);
+  let latest = toEpochSeconds(until);
+
+  for (const other of others) {
+    if (other.id === stopped.id) continue;
+    const start = toEpochSeconds(other.start);
+    const end = other.end === null ? Infinity : toEpochSeconds(other.end);
+    // Ended before the away time, or zero length: covers nothing after the stop.
+    if (end <= stoppedEnd || end <= start) continue;
+    latest = Math.min(latest, start);
+  }
+
+  return latest > stoppedEnd ? fromEpochSeconds(latest) : null;
 }

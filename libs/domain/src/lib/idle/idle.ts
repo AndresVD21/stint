@@ -22,6 +22,23 @@ function isIdleStopReason(
   return reason !== undefined && IDLE_STOP_REASONS.includes(reason);
 }
 
+/** Throws `Error` if `entry` is running or was not stopped by idle detection. Internal: also used by `reopenEntry`. */
+export function assertIdleStopped(
+  entry: TimeEntry,
+): asserts entry is TimeEntry & {
+  readonly end: IsoUtc;
+  readonly stopReason: IdleStopReason;
+} {
+  if (entry.end === null) {
+    throw new Error(`Entry ${entry.id} is still running`);
+  }
+  if (!isIdleStopReason(entry.stopReason)) {
+    throw new Error(
+      `Entry ${entry.id} was not stopped by idle detection (${String(entry.stopReason)})`,
+    );
+  }
+}
+
 /**
  * What the ActivityMonitor (data-access, Phase 2) observed. See ADR 0005.
  * - `idle`: IdleDetector reports no OS input for `idleThresholdMinutes`.
@@ -124,14 +141,7 @@ export function resolveIdle(
  * idle/locked/sleep/closed; `RangeError` if `now` is before `entry.end`.
  */
 export function keepIdleTime(entry: TimeEntry, now: IsoUtc): TimeEntry {
-  if (entry.end === null) {
-    throw new Error(`Entry ${entry.id} is still running`);
-  }
-  if (!isIdleStopReason(entry.stopReason)) {
-    throw new Error(
-      `Entry ${entry.id} was not stopped by idle detection (${String(entry.stopReason)})`,
-    );
-  }
+  assertIdleStopped(entry);
   const nowSeconds = toEpochSeconds(now);
   if (nowSeconds < toEpochSeconds(entry.end)) {
     throw new RangeError(`now ${now} is before the entry end ${entry.end}`);

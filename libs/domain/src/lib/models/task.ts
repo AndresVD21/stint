@@ -1,4 +1,3 @@
-import { notImplemented } from '../internal/not-implemented';
 import { normalizeInstant, requireText } from '../internal/validate';
 import type { ProjectId, TaskId } from './ids';
 import type { IsoUtc } from './primitives';
@@ -30,14 +29,20 @@ export interface NewTaskInput {
  */
 export function createTask(input: NewTaskInput, ctx: CreateContext): Task {
   const name = requireText(input.name, 'Task name');
-  requireText(input.projectId ?? '', 'Task projectId');
+  const { projectId } = input;
+  if (projectId !== undefined) requireText(projectId, 'Task projectId');
   return {
     id: ctx.id,
-    projectId: input.projectId,
+    ...(projectId !== undefined ? { projectId } : {}),
     name,
     archived: false,
     createdAt: normalizeInstant(ctx.now),
   };
+}
+
+/** Two general task names are the same if their keys are equal. */
+function nameKey(name: string): string {
+  return name.trim().toLowerCase();
 }
 
 /**
@@ -49,5 +54,12 @@ export function findGeneralTask(
   tasks: readonly Task[],
   name: string,
 ): Task | undefined {
-  return notImplemented(tasks, name);
+  const wanted = nameKey(name);
+  if (wanted === '') return undefined;
+  return tasks.find(
+    (task) =>
+      task.projectId === undefined &&
+      !task.archived &&
+      nameKey(task.name) === wanted,
+  );
 }
