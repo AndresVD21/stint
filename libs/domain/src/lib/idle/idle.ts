@@ -43,9 +43,9 @@ export interface IdleResolution {
   /** `now - entry.end`, whole seconds: the time NOT counted (for the banner). */
   readonly awaySeconds: Seconds;
   /**
-   * Copied from `settings.idleAction`. `'stop'`: persist `entry` now.
-   * `'ask'`: keep the running entry, show the banner, persist `entry` only if
-   * the user confirms the stop.
+   * Copied from `settings.idleAction`. Persist `entry` at once in both modes
+   * (ADR 0008); `action` only selects the choices the banner offers. `'ask'`
+   * adds "Keep going" (`reopenEntry`).
    */
   readonly action: IdleAction;
 }

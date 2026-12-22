@@ -1,4 +1,5 @@
 import { assertTimeZone } from '../internal/time-zone';
+import { notImplemented } from '../internal/not-implemented';
 import type { Cents, CurrencyCode, TimeZone } from './primitives';
 
 /** Billing rounding per entry: none, or round up to the next N minutes. */
@@ -10,6 +11,15 @@ export type WeekStartsOn = 0 | 1;
 /** What happens when idleness is detected (PLAN section 2). */
 export type IdleAction = 'stop' | 'ask';
 
+/** Low enough to be useful, high enough that a throttled background tab (one tick a minute) never looks like sleep. */
+export const IDLE_THRESHOLD_MIN_MINUTES = 2;
+export const IDLE_THRESHOLD_MAX_MINUTES = 60;
+
+/** `true` for a whole number from `IDLE_THRESHOLD_MIN_MINUTES` to `IDLE_THRESHOLD_MAX_MINUTES`, both included. */
+export function isValidIdleThreshold(minutes: number): boolean {
+  return notImplemented(minutes);
+}
+
 export interface Settings {
   readonly defaultRateCents: Cents;
   readonly currency: CurrencyCode;
@@ -17,7 +27,7 @@ export interface Settings {
   readonly rounding: RoundingRule;
   /** IANA zone used for local-day bucketing and ranges. */
   readonly timezone: TimeZone;
-  /** Positive integer. Default 10. */
+  /** Whole minutes, see `isValidIdleThreshold`. Default 10. */
   readonly idleThresholdMinutes: number;
   /** Default `'stop'`. */
   readonly idleAction: IdleAction;

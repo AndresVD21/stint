@@ -1,5 +1,5 @@
 // Public API of @tt/domain. Export only what other projects may use.
-// Contracts: docs/phases/phase-1.md. Decisions: docs/adr/.
+// Contracts: docs/phases/. Decisions: docs/adr/.
 
 // Models
 export type {
@@ -18,7 +18,7 @@ export type {
   NewProjectInput,
   Project,
 } from './lib/models/project';
-export { createTask } from './lib/models/task';
+export { createTask, findGeneralTask } from './lib/models/task';
 export type { NewTaskInput, Task } from './lib/models/task';
 export type {
   IdleStopReason,
@@ -26,7 +26,12 @@ export type {
   StopReason,
   TimeEntry,
 } from './lib/models/time-entry';
-export { defaultSettings } from './lib/models/settings';
+export {
+  defaultSettings,
+  IDLE_THRESHOLD_MAX_MINUTES,
+  IDLE_THRESHOLD_MIN_MINUTES,
+  isValidIdleThreshold,
+} from './lib/models/settings';
 export type {
   IdleAction,
   RoundingRule,
@@ -67,7 +72,9 @@ export type {
   StartTimerContext,
   StartTimerResult,
 } from './lib/timer/timer';
+export { assignEntry } from './lib/timer/assign-entry';
 
 // Idle
 export { keepIdleTime, resolveIdle } from './lib/idle/idle';
 export type { IdleResolution, IdleSignal } from './lib/idle/idle';
+export { keepableUntil, reopenEntry } from './lib/idle/away';

@@ -32,5 +32,5 @@ jobs:
       - run: pnpm exec nx format:check
       - run: pnpm exec nx affected -t lint test build
 
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm exec nx affected -t e2e
