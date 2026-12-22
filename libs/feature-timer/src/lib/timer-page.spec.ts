@@ -144,6 +144,27 @@ describe('TimerPage', () => {
       expect(dom.options).toEqual(['Admin', 'Write proposal', 'Invoices']);
     });
 
+    it('opens below when the room above is under the header', async () => {
+      await dom.press('Escape');
+      const header = document.createElement('div');
+      header.dataset['stickyHeader'] = '';
+      document.body.append(header);
+      const row = dom.find('tt-entry-row');
+      vi.spyOn(header, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(0, 0, 1280, 117),
+      );
+      vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(0, innerHeight / 2, 900, 44),
+      );
+      await dom.click(dom.button('Assign 11:00–11:30'));
+      header.remove();
+      const dialog = dom.find('[role=dialog]');
+      expect(dialog.classList).toContain('md:top-full');
+      expect(dialog.style.getPropertyValue('--room')).toBe(
+        `${innerHeight / 2 - 44 - 12}px`,
+      );
+    });
+
     it('assigns the picked task and moves the focus to the name', async () => {
       await dom.press('ArrowDown');
       await dom.press('Enter');

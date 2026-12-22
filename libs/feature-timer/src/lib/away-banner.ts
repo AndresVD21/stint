@@ -75,8 +75,12 @@ const REASONS: Record<IdleStopReason, string> = {
       </div>
       @if (shown) {
         <div
-          class="-mb-2 mt-4 gap-2 @max-2xs:flex @max-2xs:flex-col @max-2xs:items-stretch md:my-0 md:flex md:shrink-0"
-          [class]="buttons().length > 2 ? 'grid grid-cols-2' : 'flex flex-wrap'"
+          class="mt-4 gap-2 @max-2xs:flex @max-2xs:flex-col @max-2xs:items-stretch md:my-0 md:flex md:shrink-0"
+          [class]="
+            buttons().length > 2
+              ? 'grid grid-cols-2 max-md:-mb-2'
+              : 'flex flex-wrap'
+          "
         >
           @for (button of buttons(); track button.choice) {
             <button

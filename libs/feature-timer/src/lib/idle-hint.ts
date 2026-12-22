@@ -37,7 +37,7 @@ import { Button } from '@tt/ui';
         <button
           type="button"
           ttButton="quiet"
-          class="@max-2xs:-ml-4"
+          [class]="hint() === 'idle-prompt' ? '@max-2xs:-ml-4' : 'max-md:-ml-4'"
           (click)="dismissed.emit()"
         >
           Dismiss

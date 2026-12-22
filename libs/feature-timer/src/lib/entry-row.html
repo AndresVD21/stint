@@ -49,7 +49,7 @@
           [attr.aria-expanded]="assigning()"
           [attr.aria-label]="'Assign ' + range()"
           (mousedown)="$event.preventDefault()"
-          (click)="toggleAssign(assignButton)"
+          (click)="toggleAssign()"
         >
           <span class="text-ink">Assign</span>
         </button>
@@ -86,15 +86,17 @@
   #dialog
   role="dialog"
   [attr.aria-label]="'Assign ' + range()"
-  class="fixed inset-x-3 bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+0.5rem)] z-40 rounded-float border border-line bg-paper p-1.5 shadow-float md:absolute md:inset-x-auto md:left-19 md:w-112"
+  class="fixed inset-x-3 bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+0.5rem)] z-40 rounded-float border border-line bg-paper p-1.5 shadow-float md:absolute md:inset-x-auto md:left-19 md:z-10 md:flex md:max-h-(--room) md:w-112 md:flex-col"
+  [style.--room]="place().room + 'px'"
   [class]="
-            above()
+            place().above
               ? 'md:bottom-full md:mb-1'
               : 'md:top-full md:bottom-auto md:mt-1'
           "
 >
   <tt-task-picker
     variant="assign"
+    class="min-h-0"
     [heading]="'Assign ' + range()"
     [groups]="groups()"
     (closed)="onClosed()"

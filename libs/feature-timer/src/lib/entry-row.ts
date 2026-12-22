@@ -13,6 +13,7 @@ import {
 import type { TaskGroup, TodayRow } from '@tt/data-access';
 import type { LocalDate, StopReason, Task, TimeZone } from '@tt/domain';
 import { Button, DurationPipe } from '@tt/ui';
+import { type DialogPlace, placeDialog } from './dialog-place';
 import { earlierDay, rangeText, timeOfDay } from './format';
 import { TaskPicker } from './task-picker';
 
@@ -22,9 +23,6 @@ const STOP_LABELS: Partial<Record<StopReason, string>> = {
   sleep: 'Stopped: asleep',
   closed: 'Stopped: Stint closed',
 };
-
-/** Height of the Assign dialog with a full list, in px. */
-const DIALOG_HEIGHT = 480;
 
 /** One entry of Today, with Assign while it has no task. Look: docs/design/components.md, section 7. */
 @Component({
@@ -36,6 +34,7 @@ const DIALOG_HEIGHT = 480;
 })
 export class EntryRow {
   private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly row = input.required<TodayRow>();
   readonly groups = input.required<readonly TaskGroup[]>();
@@ -54,8 +53,8 @@ export class EntryRow {
   });
 
   protected readonly assigning = signal(false);
-  /** Wide screens: the dialog opens above the button if there is no room below. */
-  protected readonly above = signal(false);
+  /** Wide screens only; measured when the dialog opens. */
+  protected readonly place = signal<DialogPlace>({ above: false, room: 0 });
 
   protected readonly isRunning = computed(() => this.row().entry.end === null);
   protected readonly unassigned = computed(() => {
@@ -79,11 +78,16 @@ export class EntryRow {
     return stopReason && STOP_LABELS[stopReason];
   });
 
-  protected toggleAssign(button: HTMLElement): void {
+  protected toggleAssign(): void {
     if (!this.assigning()) {
-      const { top, bottom } = button.getBoundingClientRect();
-      const room = (this.document.defaultView?.innerHeight ?? 0) - bottom;
-      this.above.set(room < DIALOG_HEIGHT && top > room);
+      const header = this.document.querySelector('[data-sticky-header]');
+      this.place.set(
+        placeDialog(
+          this.host.nativeElement.getBoundingClientRect(),
+          header?.getBoundingClientRect().bottom ?? 0,
+          this.document.defaultView?.innerHeight ?? 0,
+        ),
+      );
     }
     this.assigning.update((open) => !open);
   }

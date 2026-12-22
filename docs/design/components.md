@@ -210,12 +210,12 @@ Lines: `px-2 py-2 text-footnote text-muted`, outside the listbox element, becaus
 
 ### Differences for Assign
 
-| Property  | Compact                                                                                                                                                            | Wide                                                        |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Position  | Takes the place of the timer accessory: `fixed inset-x-3 bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+0.5rem)]`, field at the bottom, list above | Under the Assign button; above it if there is no room below |
-| Container | `flex flex-col-reverse`, popup surface as above                                                                                                                    | `flex flex-col w-112`, same surface                         |
-| Label     | `Assign {09:05–10:47}` in `text-footnote font-semibold text-muted px-2`, next to the field                                                                         | same                                                        |
-| Field     | `border border-muted px-3`, no project, no shortcut key                                                                                                            | same                                                        |
+| Property  | Compact                                                                                                                                                            | Wide                                                                                                                                                                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Position  | Takes the place of the timer accessory: `fixed inset-x-3 bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+0.5rem)]`, field at the bottom, list above | Under the row; above it if a full list doesn't fit below and there is more room above, counted from the bottom of the sticky header. The list shrinks to the room on that side, and the dialog scrolls under the header with the page (`md:z-10`) |
+| Container | `flex flex-col-reverse`, popup surface as above                                                                                                                    | `flex flex-col w-112`, same surface                                                                                                                                                                                                               |
+| Label     | `Assign {09:05–10:47}` in `text-footnote font-semibold text-muted px-2`, next to the field                                                                         | same                                                                                                                                                                                                                                              |
+| Field     | `border border-muted px-3`, no project, no shortcut key                                                                                                            | same                                                                                                                                                                                                                                              |
 
 The container is `role="dialog"` with `aria-label="Assign {09:05–10:47}"`. It opens with focus in the input and the list showing, without `No task`. `Escape` or a click outside closes it, and focus returns to Assign. After a pick, focus moves to the row's name (`tabindex="-1"`), because Assign is gone.
 
@@ -321,7 +321,7 @@ On Today only. `<section aria-label="You were away">`, `rounded border border-li
 - Keep is limited by another entry (`keepableUntil` before `returnedAt`): `Keep the first 12 min` and `Keep adds the first 12 min to that entry.`
 - Keep is hidden when `keepableUntil` is null or leaves less than one minute, and so is its extra line. While something runs, that leaves only Dismiss.
 - In `ask` without a length, drop the extra line.
-- Compact, three buttons: the first two in two equal columns, the quiet one below, its text in line with the message. One or two buttons: side by side at their own width, from the left. Large text: one below the other. Wide: one row, right of the message.
+- Compact, three buttons: the first two in two equal columns, the quiet one below, its text in line with the message. That quiet button gets less space under it (`-mb-2`). One or two buttons: side by side at their own width, from the left, with the same padding on all sides. Large text: one below the other. Wide: one row, right of the message.
 - A choice that fails to save: `Couldn't save. Try again.` in `text-subhead text-error` under the banner, in a permanent `role="alert"`. The banner stays. The same line covers Assign and Dismiss on Today.
 - While a choice is being saved, all buttons are disabled.
 
@@ -346,13 +346,13 @@ One quiet row between hairlines: `border-y border-line py-3 md:flex md:items-cen
 
 **Number field**
 
-| Part   | Spec                                                                                                                                                                                    |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Label  | `Stop after`, `text-body font-medium md:text-subhead`, above the field                                                                                                                  |
-| Input  | `h-11 w-20 rounded border border-muted bg-paper px-3 text-right font-mono text-body tabular-nums text-ink hover:border-ink md:h-8 md:text-subhead`, `type="text" inputmode="numeric"`   |
-| Suffix | `minutes without activity`, `text-body text-muted md:text-subhead`, on the same line                                                                                                    |
-| Hint   | `From 2 to 60 minutes.`, `text-footnote text-muted`. Unless idle detection is `granted`: `From 2 to 60 minutes. While idle detection is off, this only covers sleep and closing Stint.` |
-| Error  | Replaces the hint: `Enter a whole number from 2 to 60. Still using 10 minutes.`, `text-footnote font-medium text-error`; the input's border becomes `border-error`                      |
+| Part   | Spec                                                                                                                                                                                                                                     |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Label  | `Stop after`, `text-body font-medium md:text-subhead`, above the field                                                                                                                                                                   |
+| Input  | `h-11 w-20 rounded border border-muted bg-paper px-3 text-right font-mono text-body tabular-nums text-ink hover:border-ink md:h-8 md:text-subhead`, `type="text" inputmode="numeric"`                                                    |
+| Suffix | `minutes without activity`, `text-body text-muted md:text-subhead`, on the same line                                                                                                                                                     |
+| Hint   | `From 2 to 60 minutes.`, `text-footnote text-muted`. Off adds `While idle detection is off, this only covers sleep and closing Stint.` Blocked and Not available add `Without idle detection, this only covers sleep and closing Stint.` |
+| Error  | Replaces the hint: `Enter a whole number from 2 to 60. Still using 10 minutes.`, `text-footnote font-medium text-error`; the input's border becomes `border-error`                                                                       |
 
 - Saves on `Enter` or when leaving the field. Errors appear then too, never while typing; they go away as soon as the value is valid.
 - A rejected value stays in the field so it can be corrected. The number after "Still using" is the saved one.

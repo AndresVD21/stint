@@ -71,8 +71,10 @@
     </div>
     @if (!minutesError()) {
     <p id="idle-minutes-hint" class="mt-2 text-footnote text-muted">
-      From {{ min }} to {{ max }} minutes. @if (capability() !== 'granted') {
-      While idle detection is off, this only covers sleep and closing Stint. }
+      From {{ min }} to {{ max }} minutes. @switch (capability()) { @case
+      ('granted') {} @case ('prompt') { While idle detection is off, this only
+      covers sleep and closing Stint. } @default { Without idle detection, this
+      only covers sleep and closing Stint. } }
     </p>
     }
     <p
