@@ -1,6 +1,7 @@
 import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { AwayNotice, TodayRow } from '@tt/data-access';
+import { defaultSettings } from '@tt/domain';
 import { Dom } from './testing/dom';
 import { FakeData } from './testing/fake-data';
 import { acme, admin, entry, groups, proposal } from './testing/samples';
@@ -80,6 +81,10 @@ describe('TimerPage', () => {
       expect(dom.text).not.toContain('Nothing tracked');
       data.runtime.ready.set(true);
       data.settings.settings.set(undefined);
+      await dom.settle();
+      expect(dom.text).not.toContain('Nothing tracked');
+      data.settings.settings.set(defaultSettings('UTC'));
+      data.entries.loaded.set(false);
       await dom.settle();
       expect(dom.text).not.toContain('Nothing tracked');
     });
@@ -200,6 +205,18 @@ describe('TimerPage', () => {
         'Resume without it',
         'Stop at 14:00',
       ]);
+    });
+
+    it("doesn't offer Keep going when something else was tracked since", async () => {
+      await banner({ action: 'ask' }, '2026-01-15T14:12:00.000Z');
+      data.away.canKeepGoing.set(false);
+      await dom.settle();
+      expect(dom.buttons).toEqual([
+        'Resume',
+        'Keep the first 12 min',
+        'Dismiss',
+      ]);
+      expect(message()).not.toContain('Keep going');
     });
 
     it.each(['stop', 'ask'] as const)(

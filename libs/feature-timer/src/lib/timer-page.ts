@@ -62,12 +62,13 @@ export class TimerPage {
   protected readonly groups = this.projects.groups;
   protected readonly notice = this.away.notice;
   protected readonly keepableUntil = this.away.keepableUntil;
+  protected readonly canKeepGoing = this.away.canKeepGoing;
   protected readonly storageError = this.runtime.storageError;
 
   /** The settings' day; `null` while loading. */
   protected readonly day = computed(() => {
     const timezone = this.settings()?.timezone;
-    return this.runtime.ready() && timezone
+    return this.runtime.ready() && this.entries.loaded() && timezone
       ? { timezone, today: localDateOf(this.clock.now(), timezone) }
       : null;
   });

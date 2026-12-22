@@ -34,6 +34,7 @@ export class FakeTimerRuntime implements Public<TimerRuntime> {
 }
 
 export class FakeEntriesStore implements Public<EntriesStore> {
+  readonly loaded = signal(true);
   readonly today = signal<readonly TodayRow[]>([]);
   readonly todayTotal = computed(() =>
     this.today().reduce((total, row) => total + row.seconds, 0),
@@ -64,6 +65,7 @@ export class FakeProjectsStore implements Public<ProjectsStore> {
 export class FakeAwayStore implements Public<AwayStore> {
   readonly notice = signal<AwayNotice | null>(null);
   readonly keepableUntil = signal<IsoUtc | null>(null);
+  readonly canKeepGoing = signal(true);
   readonly answers: string[] = [];
 
   resume = () => this.answer('resume');

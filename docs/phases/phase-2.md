@@ -124,6 +124,7 @@ export interface TodayRow {
 export class EntriesStore {
   readonly today: Signal<readonly TodayRow[]>; // newest first, running entry included
   readonly todayTotal: Signal<Seconds>;
+  readonly loaded: Signal<boolean>; // false until the first read
   assign(id: EntryId, taskId: TaskId): Promise<void>; // reads the task and its project itself
 }
 
@@ -162,6 +163,8 @@ export class AwayStore {
   readonly notice: Signal<AwayNotice | null>;
   /** Null hides Keep. */
   readonly keepableUntil: Signal<IsoUtc | null>;
+  /** False once another entry was tracked since the stop: the banner then offers Resume and Keep. */
+  readonly canKeepGoing: Signal<boolean>;
   resume(): Promise<void>; // new entry, same project, task, note and billable flag
   keep(): Promise<void>;
   keepGoing(): Promise<void>; // 'ask' only; does what keep() does if something else is running

@@ -29,6 +29,13 @@ describe('EntriesStore', () => {
       expect(tab.entries.todayTotal()).toBe(0);
     });
 
+    it('says when an empty list is final', async () => {
+      const tab = tabs.open();
+      expect(tab.entries.loaded()).toBe(false);
+      await vi.waitFor(() => expect(tab.entries.loaded()).toBe(true));
+      expect(tab.entries.today()).toEqual([]);
+    });
+
     it('lists what overlaps today, newest first, with the total', async () => {
       const tab = tabs.open();
       await tab.save(

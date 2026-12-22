@@ -84,6 +84,8 @@ const REASONS: Record<IdleStopReason, string> = {
 export class AwayBanner {
   readonly notice = input.required<AwayNotice | null>();
   readonly keepableUntil = input.required<IsoUtc | null>();
+  /** Keep going would run the entry again. Otherwise `ask` offers what `stop` does. */
+  readonly canKeepGoing = input.required<boolean>();
   /** Another entry runs: only Keep and Dismiss make sense. */
   readonly running = input.required<boolean>();
   readonly timezone = input.required<TimeZone>();
@@ -91,6 +93,11 @@ export class AwayBanner {
   readonly saving = input(false);
 
   readonly chosen = output<AwayChoice>();
+
+  private readonly asks = computed(
+    () =>
+      this.notice()?.action === 'ask' && this.canKeepGoing() && !this.running(),
+  );
 
   /** Whole minutes away; `null` until the user is back. */
   private readonly minutes = computed(() => {
@@ -130,7 +137,7 @@ export class AwayBanner {
 
   protected readonly explanation = computed(() => {
     const minutes = this.minutes();
-    return this.notice()?.action === 'ask' && !this.running() && minutes
+    return this.asks() && minutes
       ? `Keep going counts the ${minutesText(minutes)}. Resume starts a new entry without it.`
       : null;
   });
@@ -162,7 +169,7 @@ export class AwayBanner {
     if (!notice) {
       return [];
     }
-    if (notice.action === 'ask' && !this.running()) {
+    if (this.asks()) {
       const time = timeOfDay(notice.stoppedAt, this.timezone());
       return [
         { choice: 'keepGoing', variant: 'strong', label: 'Keep going' },

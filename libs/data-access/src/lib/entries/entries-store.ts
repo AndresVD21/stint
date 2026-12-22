@@ -66,6 +66,11 @@ export class EntriesStore {
     ),
   );
 
+  /** `false` until the first read: `today` is empty then, which doesn't mean nothing was tracked. */
+  readonly loaded: Signal<boolean> = computed(
+    () => this.stored() !== undefined,
+  );
+
   /** Entries that overlap today in the settings' time zone, newest first, the running one included. */
   readonly today: Signal<readonly TodayRow[]> = computed(() => {
     const stored = this.stored();

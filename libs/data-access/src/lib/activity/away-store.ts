@@ -56,6 +56,19 @@ export class AwayStore {
   });
 
   /**
+   * Whether `keepGoing` would run the entry again. `false` once another entry
+   * was tracked since the stop: then it only does what `keep` does.
+   */
+  readonly canKeepGoing: Signal<boolean> = computed(() => {
+    const stored = this.stored();
+    return (
+      stored?.notice.action === 'ask' &&
+      stored.entry !== null &&
+      !trackedSince(stored, this.clock.now())
+    );
+  });
+
+  /**
    * Starts a new entry with the same project, task, note and billable flag.
    * If something is already running, it stays as it is and nothing starts.
    */
@@ -86,14 +99,12 @@ export class AwayStore {
    */
   keepGoing(): Promise<void> {
     return this.answer(async (state, repos) => {
-      const { notice, entry, others } = state;
+      const { notice, entry } = state;
       if (notice.action !== 'ask') {
         throw new Error("Keep going is only available with idleAction 'ask'");
       }
       const now = this.clock.read();
-      if (
-        others.some((other) => other.end === null || durationOf(other, now) > 0)
-      ) {
+      if (trackedSince(state, now)) {
         await this.saveKept(state, repos);
       } else if (entry) {
         await repos.entries.save([reopenEntry(entry, now)]);
@@ -138,6 +149,13 @@ export class AwayStore {
       await entries.save([keepIdleTime(state.entry, end)]);
     }
   }
+}
+
+/** Another entry runs, or has counted time since the stop. */
+function trackedSince({ others }: AwayState, now: IsoUtc): boolean {
+  return others.some(
+    (other) => other.end === null || durationOf(other, now) > 0,
+  );
 }
 
 function keepEnd(

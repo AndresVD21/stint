@@ -304,11 +304,12 @@ On Today only. `<section aria-label="You were away">`, `rounded border border-li
 
 **Buttons,** in this order:
 
-| Variant                            | `strong`     | `secondary`         | `quiet`         | Extra line under the message (`text-footnote text-muted`)             |
-| ---------------------------------- | ------------ | ------------------- | --------------- | --------------------------------------------------------------------- |
-| `stop`                             | `Resume`     | `Keep the 47 min`   | `Dismiss`       | none                                                                  |
-| `ask`                              | `Keep going` | `Resume without it` | `Stop at 14:32` | `Keep going counts the 47 min. Resume starts a new entry without it.` |
-| Something is running (either mode) | none         | `Keep the 47 min`   | `Dismiss`       | none                                                                  |
+| Variant                                              | `strong`     | `secondary`         | `quiet`         | Extra line under the message (`text-footnote text-muted`)             |
+| ---------------------------------------------------- | ------------ | ------------------- | --------------- | --------------------------------------------------------------------- |
+| `stop`                                               | `Resume`     | `Keep the 47 min`   | `Dismiss`       | none                                                                  |
+| `ask`                                                | `Keep going` | `Resume without it` | `Stop at 14:32` | `Keep going counts the 47 min. Resume starts a new entry without it.` |
+| `ask`, but something else was tracked since the stop | `Resume`     | `Keep the 47 min`   | `Dismiss`       | none                                                                  |
+| Something is running (either mode)                   | none         | `Keep the 47 min`   | `Dismiss`       | none                                                                  |
 
 - Keep is limited by another entry (`keepableUntil` before `returnedAt`): `Keep the first 12 min`.
 - Keep is hidden when `keepableUntil` is null or leaves less than one minute. While something runs, that leaves only Dismiss.

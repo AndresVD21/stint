@@ -215,6 +215,7 @@ describe('AwayStore', () => {
 
     it('N5: runs the same entry again', async () => {
       const tab = await open({ action: 'ask' });
+      await vi.waitFor(() => expect(tab.away.canKeepGoing()).toBe(true));
       await tab.away.keepGoing();
       const running = await tab.running();
       expect(running).toEqual({ ...REOPENED, lastActiveAt: at('14:47:00') });
@@ -235,6 +236,8 @@ describe('AwayStore', () => {
         { action: 'ask' },
         other('b', '14:20:00', '14:30:00'),
       );
+      expect(tab.away.notice()).not.toBeNull();
+      expect(tab.away.canKeepGoing()).toBe(false);
       await tab.away.keepGoing();
       expect((await tab.entry('a'))?.end).toBe(at('14:20:00'));
       expect(await tab.running()).toBeNull();
