@@ -8,8 +8,8 @@ In each phase you write the pieces that carry its key Angular concept. Agents bu
 | --- | ----- | --------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------- |
 | E0  | 0     | [`DurationPipe` + lazy `/settings` route](E0-duration-pipe-and-settings-route.md) | Guided | ✅ Done                                                       |
 | E1  | 1     | [`roundDuration` + `billableAmount` (TDD)](E1-billing-rounding-tdd.md)            | Guided | ✅ Done (`billableAmount` and edge-case test solutions shown) |
-| E2a | 2     | `TimerStore` core                                                                 | Guided | ⬜ Not started                                                |
-| E2b | 2     | Tab-title `effect` + `ElapsedDisplay`                                             | Guided | ⬜ Not started                                                |
+| E2a | 2     | [`TimerStore` core](E2a-timer-store.md)                                           | Guided | ⬜ Not started                                                |
+| E2b | 2     | [Tab-title `effect` + `ElapsedDisplay`](E2b-tab-title-and-elapsed-display.md)     | Guided | ⬜ Not started                                                |
 | E3  | 3     | Project form (Signal Forms) + route-bound detail                                  | Guided | ⬜ Not started                                                |
 | E4  | 4     | Inline-edit row (`linkedSignal`)                                                  | Guided | ⬜ Not started                                                |
 | E5  | 5     | SVG bar chart + range ↔ query params                                              | Guided | ⬜ Not started                                                |

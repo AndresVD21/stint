@@ -13,6 +13,7 @@ export type { Timer } from './lib/timer/timer';
 export { TIMER_GATE } from './lib/timer/timer-gate';
 export type { TimerGate, TimerState } from './lib/timer/timer-gate';
 export { PendingTimer } from './lib/timer/pending-timer';
+export { TimerStore } from './lib/timer/timer-store';
 export { TimerRuntime } from './lib/timer/timer-runtime';
 
 // Activity
