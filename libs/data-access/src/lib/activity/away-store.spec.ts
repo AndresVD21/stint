@@ -89,11 +89,11 @@ describe('AwayStore', () => {
   });
 
   describe('keepableUntil', () => {
-    it('is the time of return, or now while the user is not back', async () => {
+    it('is the time of return, and null while the user is not back', async () => {
       expect((await open()).away.keepableUntil()).toBe(at('14:47:00'));
       const tab = await open({ returnedAt: null });
       tabs.clock.advance(60);
-      expect(tab.away.keepableUntil()).toBe(at('14:48:00'));
+      expect(tab.away.keepableUntil()).toBeNull();
     });
 
     it('is null when an entry covers the stop, or the entry changed', async () => {

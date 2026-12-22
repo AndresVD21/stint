@@ -316,10 +316,6 @@ test.describe('answers', () => {
     page,
     stint,
   }) => {
-    test.fail(
-      true,
-      'bug: Keep adds the time up to the press, not what it says',
-    );
     await stint.open(at('14:32'), { entries: [running] });
     await stint.watching();
     await page.clock.fastForward(minutes(47));
@@ -412,7 +408,6 @@ test.describe('answers when Stint asks', () => {
       page,
       stint,
     }) => {
-      test.fail(true, 'bug: a new line moves the button away during the press');
       await stint.open(at('14:32'), {
         entries: [running],
         settings: { idleAction: 'ask' },

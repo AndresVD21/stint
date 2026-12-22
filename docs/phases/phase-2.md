@@ -226,7 +226,7 @@ Database `stint`, version 1:
 2. Turns ticking on while an entry runs. Subscribes to `watch()` while an entry runs or a notice has no `returnedAt`; subscribes again when the threshold changes.
 3. `away`: in one transaction, reads the running entry, applies `resolveIdle`, and saves the ended entry and the notice. For `sleep`, it uses the later of `signal.lastTickAt` and the stored `lastActiveAt`: if another tab kept ticking, the computer was awake.
 4. `alive`: saves `lastActiveAt` if the entry still runs and the value is newer.
-5. `returned`: sets `returnedAt` once. After a `closed` stop it is set immediately.
+5. `returned`: sets `returnedAt` once. After a `sleep` or `closed` stop it is set immediately, so the time Keep offers can't grow while the banner waits. Opening the app also counts as a return.
 
 `BrowserActivityMonitor` emits:
 

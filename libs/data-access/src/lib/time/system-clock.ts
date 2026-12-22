@@ -15,6 +15,10 @@ export interface Ticker {
   setTicking(on: boolean): void;
 }
 
+/** While nothing runs: often enough for the date to change at midnight. */
+const RESTING_TICK_MS = 60_000;
+const TICK_MS = 1000;
+
 export const TICKER = new InjectionToken<Ticker>('TICKER');
 
 /** The device's clock. The only place that reads the system time. */
@@ -28,6 +32,7 @@ export class SystemClock implements Clock, Ticker {
   readonly now: Signal<IsoUtc> = this.lastTick.asReadonly();
 
   constructor() {
+    this.schedule();
     const onVisibilityChange = () => {
       if (this.document.visibilityState === 'visible') {
         this.tick();
@@ -36,7 +41,7 @@ export class SystemClock implements Clock, Ticker {
     this.document.addEventListener('visibilitychange', onVisibilityChange);
     inject(DestroyRef).onDestroy(() => {
       this.document.removeEventListener('visibilitychange', onVisibilityChange);
-      this.setTicking(false);
+      clearTimeout(this.timeout);
     });
   }
 
@@ -53,17 +58,23 @@ export class SystemClock implements Clock, Ticker {
     if (on) {
       this.tick();
     } else {
-      clearTimeout(this.timeout);
+      this.schedule();
     }
   }
 
   private tick(): void {
     this.lastTick.set(this.read());
-    if (this.ticking) {
-      // Aim for the start of the next second: a plain 1 s interval drifts, and
-      // then the display skips a second now and then.
-      clearTimeout(this.timeout);
-      this.timeout = setTimeout(() => this.tick(), 1000 - (Date.now() % 1000));
-    }
+    this.schedule();
+  }
+
+  private schedule(): void {
+    // Aim for the start of the next second or minute: a plain interval drifts,
+    // and then the display skips a second now and then.
+    const period = this.ticking ? TICK_MS : RESTING_TICK_MS;
+    clearTimeout(this.timeout);
+    this.timeout = setTimeout(
+      () => this.tick(),
+      period - (Date.now() % period),
+    );
   }
 }

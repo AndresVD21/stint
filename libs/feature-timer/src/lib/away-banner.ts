@@ -129,6 +129,19 @@ export class AwayBanner {
       this.notice()?.action === 'ask' && this.canKeepGoing() && !this.running(),
   );
 
+  /** When the timer stopped, such as `14:32`. */
+  private readonly time = computed(() => {
+    const notice = this.notice();
+    return notice ? timeOfDay(notice.stoppedAt, this.timezone()) : '';
+  });
+  /** The day it stopped, unless that is today. */
+  private readonly earlierDay = computed(() => {
+    const notice = this.notice();
+    return notice
+      ? earlierDay(notice.stoppedAt, this.timezone(), this.today())
+      : null;
+  });
+
   /** Whole minutes away; `null` until the user is back. */
   private readonly minutes = computed(() => {
     const notice = this.notice();
@@ -139,18 +152,13 @@ export class AwayBanner {
 
   /** Follows the task's name, or `Timer`. */
   protected readonly stopped = computed(() => {
-    const notice = this.notice();
-    if (!notice) {
-      return '';
-    }
-    const time = timeOfDay(notice.stoppedAt, this.timezone());
-    const day = earlierDay(notice.stoppedAt, this.timezone(), this.today());
+    const day = this.earlierDay();
     if (!day) {
-      return `stopped at ${time}.`;
+      return `stopped at ${this.time()}.`;
     }
     return day === 'yesterday'
-      ? `stopped yesterday at ${time}.`
-      : `stopped on ${day} at ${time}.`;
+      ? `stopped yesterday at ${this.time()}.`
+      : `stopped on ${day} at ${this.time()}.`;
   });
 
   protected readonly reason = computed(() => {
@@ -184,11 +192,11 @@ export class AwayBanner {
   });
 
   protected readonly explanation = computed(() => {
-    const minutes = this.minutes();
     if (this.asks()) {
-      return minutes
-        ? `Keep going counts the ${minutesText(minutes)}. Resume starts a new entry without it.`
-        : null;
+      // No length: the entry runs on, so the time counted grows until the press.
+      const day = this.earlierDay();
+      const since = day ? `${day} at ${this.time()}` : this.time();
+      return `Keep going counts everything since ${since}. Resume starts a new entry without it.`;
     }
     const keepable = this.keepable();
     return keepable && `Keep adds the ${keepable} to that entry.`;
@@ -200,7 +208,6 @@ export class AwayBanner {
       return [];
     }
     if (this.asks()) {
-      const time = timeOfDay(notice.stoppedAt, this.timezone());
       return [
         { choice: 'keepGoing', variant: 'strong', label: 'Keep going' },
         {
@@ -208,7 +215,11 @@ export class AwayBanner {
           variant: 'secondary-on-surface',
           label: 'Resume without it',
         },
-        { choice: 'dismiss', variant: 'quiet', label: `Stop at ${time}` },
+        {
+          choice: 'dismiss',
+          variant: 'quiet',
+          label: `Stop at ${this.time()}`,
+        },
       ];
     }
     const resume: ChoiceButton[] = this.running()

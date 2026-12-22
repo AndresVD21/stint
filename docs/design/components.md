@@ -311,16 +311,17 @@ On Today only. `<section aria-label="You were away">`, `rounded border border-li
 
 **Buttons,** in this order:
 
-| Variant                                              | `strong`     | `secondary`         | `quiet`         | Extra line under the message (`text-footnote text-muted`)             |
-| ---------------------------------------------------- | ------------ | ------------------- | --------------- | --------------------------------------------------------------------- |
-| `stop`                                               | `Resume`     | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                 |
-| `ask`                                                | `Keep going` | `Resume without it` | `Stop at 14:32` | `Keep going counts the 47 min. Resume starts a new entry without it.` |
-| `ask`, but something else was tracked since the stop | `Resume`     | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                 |
-| Something is running (either mode)                   | none         | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                 |
+| Variant                                              | `strong`     | `secondary`         | `quiet`         | Extra line under the message (`text-footnote text-muted`)                         |
+| ---------------------------------------------------- | ------------ | ------------------- | --------------- | --------------------------------------------------------------------------------- |
+| `stop`                                               | `Resume`     | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                             |
+| `ask`                                                | `Keep going` | `Resume without it` | `Stop at 14:32` | `Keep going counts everything since 14:32. Resume starts a new entry without it.` |
+| `ask`, but something else was tracked since the stop | `Resume`     | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                             |
+| Something is running (either mode)                   | none         | `Keep the 47 min`   | `Dismiss`       | `Keep adds the 47 min to that entry.`                                             |
 
 - Keep is limited by another entry (`keepableUntil` before `returnedAt`): `Keep the first 12 min` and `Keep adds the first 12 min to that entry.`
 - Keep is hidden when `keepableUntil` is null or leaves less than one minute, and so is its extra line. While something runs, that leaves only Dismiss.
-- In `ask` without a length, drop the extra line.
+- The `ask` line names the time it counts from, never a length: the entry runs on, so the amount grows until the press. On another day: `everything since yesterday at 17:32`.
+- Keep is hidden until the user is back (`returnedAt`), so it never offers a time that is still growing.
 - Compact, three buttons: the first two in two equal columns, the quiet one below, its text in line with the message. That quiet button gets less space under it (`-mb-2`). One or two buttons: side by side at their own width, from the left, with the same padding on all sides. Large text: one below the other. Wide: one row, right of the message.
 - A choice that fails to save: `Couldn't save. Try again.` in `text-subhead text-error` under the banner, in a permanent `role="alert"`. The banner stays. The same line covers Assign and Dismiss on Today.
 - While a choice is being saved, all buttons are disabled.

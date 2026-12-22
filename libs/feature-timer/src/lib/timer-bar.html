@@ -46,7 +46,7 @@
       aria-live="polite"
       [class]="
       showAway()
-        ? 'order-first flex h-11 basis-full items-center border-b border-line md:order-none md:h-8 md:basis-auto md:border-0'
+        ? 'order-first box-content flex h-11 basis-full items-center border-b border-line md:order-none md:h-8 md:basis-auto md:border-0'
         : 'sr-only'
     "
     >
@@ -78,7 +78,9 @@
         aria-keyshortcuts="S"
         [title]="isRunning() ? 'Stop' : 'Start'"
         [disabled]="!isRunning() && !canStart()"
-        (click)="toggleTimer()"
+        (pointerdown)="onPress()"
+        (keydown.space)="onPress($event)"
+        (click)="onClick()"
       >
         <tt-icon
           [name]="isRunning() ? 'stop' : 'play'"

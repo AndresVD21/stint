@@ -251,9 +251,11 @@ describe('BrowserActivityMonitor', () => {
     });
 
     it('removes every timer and listener on unsubscribe', () => {
-      watch(create('without detector'));
+      const monitor = create('without detector');
+      const before = vi.getTimerCount(); // the clock's own
+      watch(monitor);
       subscription?.unsubscribe();
-      expect(vi.getTimerCount()).toBe(0);
+      expect(vi.getTimerCount()).toBe(before);
       for (const type of ['pointerdown', 'keydown', 'click', 'pagehide']) {
         window.dispatchEvent(new Event(type));
       }

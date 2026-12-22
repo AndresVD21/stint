@@ -95,6 +95,27 @@ export class TimerBar {
           this.entries.today().find((row) => row.project?.id === id)?.project);
   });
 
+  /** Whether the button said Stop when the current press began. */
+  private pressedStop: boolean | null = null;
+
+  protected onPress(event?: Event): void {
+    if (!(event instanceof KeyboardEvent && event.repeat)) {
+      this.pressedStop = this.isRunning();
+    }
+  }
+
+  /**
+   * After waking, the press itself can end the entry. The button then says
+   * Start before the release, which must not start a timer.
+   */
+  protected onClick(): void {
+    const meant = this.pressedStop ?? this.isRunning();
+    this.pressedStop = null;
+    if (meant === this.isRunning()) {
+      void this.toggleTimer();
+    }
+  }
+
   protected toggleTimer(): Promise<void> {
     return this.isRunning() ? this.stop() : this.start();
   }

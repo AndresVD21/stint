@@ -24,7 +24,10 @@ export interface AwayNotice {
   readonly action: IdleAction;
   readonly reason: IdleStopReason;
   readonly stoppedAt: IsoUtc;
-  /** First sign that the user was back; `null` until then. */
+  /**
+   * First sign that the user was back; `null` until then. After sleep that is
+   * the waking, so the time Keep offers can't grow while the banner waits.
+   */
   readonly returnedAt: IsoUtc | null;
 }
 
@@ -55,11 +58,12 @@ export class AwayStore {
   );
   /**
    * Where "Keep" would end the entry: the domain's `keepableUntil` for
-   * `returnedAt` (or now, while that is `null`). `null` hides Keep.
+   * `returnedAt`. `null` hides Keep, also while the user isn't back yet: the
+   * button must not offer a time that is still growing.
    */
   readonly keepableUntil: Signal<IsoUtc | null> = computed(() => {
     const stored = this.stored();
-    return stored ? keepEnd(stored, this.clock.now()) : null;
+    return stored ? keepEnd(stored) : null;
   });
 
   /**
@@ -151,7 +155,7 @@ export class AwayStore {
     state: AwayState,
     { entries }: Repositories,
   ): Promise<void> {
-    const end = keepEnd(state, this.clock.read());
+    const end = keepEnd(state);
     if (state.entry && end) {
       await entries.save([keepIdleTime(state.entry, end)]);
     }
@@ -165,11 +169,10 @@ function trackedSince({ others }: AwayState, now: IsoUtc): boolean {
   );
 }
 
-function keepEnd(
-  { notice, entry, others }: AwayState,
-  now: IsoUtc,
-): IsoUtc | null {
-  return entry && keepableUntil(entry, others, notice.returnedAt ?? now);
+function keepEnd({ notice, entry, others }: AwayState): IsoUtc | null {
+  return entry && notice.returnedAt
+    ? keepableUntil(entry, others, notice.returnedAt)
+    : null;
 }
 
 async function readAwayState({

@@ -68,6 +68,27 @@ describe('TimerBar', () => {
       ]);
     });
 
+    it.each(['pointerdown', 'keydown'])(
+      "doesn't start when the timer stopped during the press (%s)",
+      async (type) => {
+        await setup();
+        data.timer.running.set(entry());
+        await dom.settle();
+        const button = dom.button('Stop');
+        button.dispatchEvent(
+          type === 'keydown'
+            ? new KeyboardEvent(type, { key: ' ', bubbles: true })
+            : new Event(type, { bubbles: true }),
+        );
+        data.timer.running.set(null); // an idle stop, noticed by the press
+        await dom.settle();
+        await dom.click(button);
+        expect(data.timer.calls).toEqual([]);
+        await dom.click(button);
+        expect(data.timer.calls).toHaveLength(1);
+      },
+    );
+
     it('sends one command at a time', async () => {
       await setup();
       let finish = () => undefined as void;

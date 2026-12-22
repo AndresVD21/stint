@@ -95,11 +95,13 @@ export class TimerRuntime {
 
   /** Ends an entry that was running when the browser closed. Resolves to the one still running. */
   private async recover(repos: Repositories): Promise<TimeEntry | null> {
+    const now = this.clock.read();
+    // Opening the app is a sign of the user, for a notice from before.
+    await saveReturn(repos, now);
     const running = await repos.entries.running();
     if (!running) {
       return null;
     }
-    const now = this.clock.read();
     const settings = await repos.settings.get();
     const stopped = await stopIfAway(repos, running, settings, {
       signal: { type: 'closed' },
@@ -185,6 +187,7 @@ export class TimerRuntime {
     const stopped = await stopIfAway(repos, running, settings, {
       signal: { type: 'sleep', lastTickAt: lastAliveAt(running, event) },
       at: event.at,
+      returnedAt: event.at, // someone or something woke it: counts as the return
     });
     if (!stopped) {
       await this.saveHeartbeat(repos, running, event.at);

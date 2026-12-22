@@ -230,8 +230,17 @@ describe('TimerRuntime', () => {
         action: 'stop',
         reason: 'sleep',
         stoppedAt: at('14:00:10'),
-        returnedAt: null,
+        returnedAt: at('14:47:10'),
       });
+    });
+
+    it('waking counts as the return, not a click hours later', async () => {
+      const tab = await openWatching();
+      setClock('14:47:00');
+      tab.monitor.emit(sleep(at('14:00:00'), at('14:47:00')));
+      setClock('16:47:00');
+      tab.monitor.emit(returned(at('16:47:00')));
+      expect((await tab.notice())?.returnedAt).toBe(at('14:47:00'));
     });
 
     it('M2: a 9-minute gap changes nothing, nor does the heartbeat after it', async () => {
@@ -463,6 +472,16 @@ describe('TimerRuntime', () => {
       tab.monitor.emit(returned(at('14:47:00')));
       tab.monitor.emit(returned(at('14:50:00')));
       expect((await tab.notice())?.returnedAt).toBe(at('14:47:00'));
+    });
+
+    it('is the opening of the app for a notice from before', async () => {
+      const tab = await openWatching();
+      tab.monitor.emit(locked(at('14:00:00')));
+      expect((await tab.notice())?.returnedAt).toBeNull();
+      setClock('14:47:00');
+      const reopened = tabs.open();
+      await start(reopened);
+      expect((await reopened.notice())?.returnedAt).toBe(at('14:47:00'));
     });
 
     it('is ignored when it is older than the stop, or without a notice', async () => {

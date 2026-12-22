@@ -13,7 +13,7 @@ ADR 0005 says that with `idleAction: 'ask'` the entry keeps running and the stop
 - **Both modes save the ended entry at once**, together with an `AwayNotice` (entry, mode, reason, `stoppedAt`, `returnedAt`) in the same transaction. The notice survives reloads and closed tabs, and stays until the user answers or a newer idle stop replaces it.
 - **`'stop'`** offers Resume (new entry) and Keep (longer entry, timer stays stopped).
 - **`'ask'`** also offers **Keep going**: the same entry runs again as if it had never stopped (`reopenEntry`). It is available only while nothing else runs.
-- **Keep ends at `returnedAt`**, the first sign of the user being back, or at the start of the next entry if that is earlier (`keepableUntil`). It never touches a running entry.
+- **Keep ends at `returnedAt`**, the first sign of the user being back (after sleep: the waking; for a notice from before: opening the app), or at the start of the next entry if that is earlier (`keepableUntil`). It never touches a running entry.
 
 ## Consequences
 

@@ -220,7 +220,7 @@ describe('TimerPage', () => {
     it('asks', async () => {
       await banner({ action: 'ask', reason: 'sleep' });
       expect(message()).toContain('Computer asleep for 47 min.');
-      expect(message()).toContain('Keep going counts the 47 min.');
+      expect(message()).toContain('Keep going counts everything since 14:00.');
       expect(dom.buttons).toEqual([
         'Keep going',
         'Resume without it',

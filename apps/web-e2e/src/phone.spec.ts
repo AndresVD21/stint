@@ -94,7 +94,6 @@ test('U7: touch targets are at least 44 px on Today and Settings', async ({
 test('U7: the "You were away" link is at least 44 px high', async ({
   stint,
 }) => {
-  test.fail(true, 'bug: 43 px, the border takes one from its 44 px line');
   await stint.open(at('15:20'), stoppedAt1432(), '/projects');
   const link = stint.bar.getByRole('link', { name: 'You were away' });
   await expect(link).toBeVisible();

@@ -39,8 +39,19 @@ describe('SystemClock', () => {
     expect(clock.now()).toBe('2026-01-15T09:00:06.000Z');
     vi.advanceTimersByTime(1000);
     expect(clock.now()).toBe('2026-01-15T09:00:07.000Z');
+  });
+
+  it('ticks once a minute while nothing runs', () => {
+    const clock = TestBed.inject(SystemClock);
+    vi.advanceTimersByTime(59_600);
+    expect(clock.now()).toBe('2026-01-15T09:01:00.000Z');
+    clock.setTicking(true);
     clock.setTicking(false);
-    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(59_000);
+    expect(clock.now()).toBe('2026-01-15T09:01:00.000Z');
+    vi.advanceTimersByTime(1000);
+    expect(clock.now()).toBe('2026-01-15T09:02:00.000Z');
+    expect(vi.getTimerCount()).toBe(1);
   });
 
   it('ticks when the page becomes visible, not when it is hidden', () => {
