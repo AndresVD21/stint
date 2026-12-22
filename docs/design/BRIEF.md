@@ -49,16 +49,18 @@ Apple's Human Interface Guidelines (structure, sizes, materials), Linear (densit
 
 The `designer` agent updates them from approved mockups. Use the Tailwind utilities they generate (`bg-paper`, `text-muted`, `text-body`, `rounded-float`, `shadow-float`, `h-tabbar` ...), never raw values.
 
-| Token                        | Light                   | Dark                   | Role, contrast                                                   |
-| ---------------------------- | ----------------------- | ---------------------- | ---------------------------------------------------------------- |
-| `paper`                      | `oklch(0.985 0.006 85)` | `oklch(0.2 0.008 70)`  | Page background                                                  |
-| `surface`                    | `oklch(0.965 0.008 85)` | `oklch(0.24 0.009 70)` | Selected nav item, wells                                         |
-| `line`                       | `oklch(0.9 0.01 85)`    | `oklch(0.32 0.01 70)`  | Hairlines (decorative)                                           |
-| `muted`                      | `oklch(0.52 0.015 85)`  | `oklch(0.68 0.012 80)` | Secondary text: 5.3:1 / 6.3:1 on paper, 5.0:1 / 5.7:1 on surface |
-| `ink`                        | `oklch(0.22 0.015 85)`  | `oklch(0.94 0.008 85)` | Primary text: 16.6:1 / 15.3:1                                    |
-| `signal`                     | `oklch(0.57 0.19 36)`   | `oklch(0.7 0.17 40)`   | Running state, primary action, focus ring: 4.7:1 / 6.4:1 as text |
-| `on-signal`                  | `oklch(0.99 0.005 85)`  | `oklch(0.18 0.01 70)`  | Text on signal fills: 4.7:1 / 6.6:1                              |
-| `signal-soft`, `ok`, `error` | see file                | see file               | Tints and real status only                                       |
+| Token               | Light                   | Dark                   | Role, contrast                                                   |
+| ------------------- | ----------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `paper`             | `oklch(0.985 0.006 85)` | `oklch(0.2 0.008 70)`  | Page background                                                  |
+| `surface`           | `oklch(0.965 0.008 85)` | `oklch(0.24 0.009 70)` | Selected nav item, wells                                         |
+| `line`              | `oklch(0.9 0.01 85)`    | `oklch(0.32 0.01 70)`  | Hairlines (decorative)                                           |
+| `muted`             | `oklch(0.52 0.015 85)`  | `oklch(0.68 0.012 80)` | Secondary text: 5.3:1 / 6.3:1 on paper, 5.0:1 / 5.7:1 on surface |
+| `ink`               | `oklch(0.22 0.015 85)`  | `oklch(0.94 0.008 85)` | Primary text: 16.6:1 / 15.3:1                                    |
+| `signal`            | `oklch(0.57 0.19 36)`   | `oklch(0.7 0.17 40)`   | Running state, primary action, focus ring: 4.7:1 / 6.4:1 as text |
+| `on-signal`         | `oklch(0.99 0.005 85)`  | `oklch(0.18 0.01 70)`  | Text on signal fills: 4.7:1 / 6.6:1                              |
+| `signal-strong`     | `oklch(0.52 0.18 36)`   | `oklch(0.75 0.16 40)`  | Hover and press of a signal fill: `on-signal` 5.8:1 / 7.9:1      |
+| `error`             | `oklch(0.56 0.19 27)`   | `oklch(0.68 0.16 27)`  | Error text: 4.9:1 / 5.9:1 on paper, 4.6:1 / 5.3:1 on surface     |
+| `signal-soft`, `ok` | see file                | see file               | Tints and status dots only, never text                           |
 
 Type roles (rem, line height in the file): `caption` 12 · `footnote` 13 · `subhead` 15 · `body` 17 · `title-2` 22 · `title` 28 · `large-title` 34 · `timer` 40 px.
 
