@@ -78,6 +78,24 @@ describe('DexieDatabase', () => {
     });
   });
 
+  it('stays in the transaction after awaiting a function without a repository call', async () => {
+    const database = connect();
+    const nothing = async () => undefined;
+    await expect(
+      database.write(async ({ entries }) => {
+        await nothing();
+        await entries.save([entry('a')]);
+        await nothing();
+        await entries.save([entry('b', { end: TEN })]);
+        throw new Error('undo');
+      }),
+    ).rejects.toThrow('undo');
+    await database.write(async ({ entries }) => {
+      expect(await entries.get('a')).toBeUndefined();
+      expect(await entries.get('b')).toBeUndefined();
+    });
+  });
+
   it('saves entries in any order, and the last of two with the same id', async () => {
     const database = connect();
     const ended = entry('a', { end: TEN });

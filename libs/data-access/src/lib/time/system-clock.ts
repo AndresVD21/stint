@@ -3,15 +3,23 @@ import {
   DOCUMENT,
   inject,
   Injectable,
+  InjectionToken,
   signal,
   type Signal,
 } from '@angular/core';
 import type { IsoUtc } from '@tt/domain';
 import type { Clock } from './clock';
 
+/** Turns the clock's ticks on and off; separate from `Clock` because only `TimerRuntime` may. */
+export interface Ticker {
+  setTicking(on: boolean): void;
+}
+
+export const TICKER = new InjectionToken<Ticker>('TICKER');
+
 /** The device's clock. The only place that reads the system time. */
 @Injectable({ providedIn: 'root' })
-export class SystemClock implements Clock {
+export class SystemClock implements Clock, Ticker {
   private readonly document = inject(DOCUMENT);
   private readonly lastTick = signal<IsoUtc>(this.read());
   private ticking = false;
@@ -36,7 +44,7 @@ export class SystemClock implements Clock {
     return new Date().toISOString();
   }
 
-  /** `TimerRuntime` turns this on while an entry runs. Turning it on ticks at once. */
+  /** Turning it on ticks at once. */
   setTicking(on: boolean): void {
     if (on === this.ticking) {
       return;

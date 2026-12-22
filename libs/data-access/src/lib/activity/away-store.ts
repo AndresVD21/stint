@@ -1,6 +1,20 @@
-import { Injectable, type Signal } from '@angular/core';
-import type { EntryId, IdleAction, IdleStopReason, IsoUtc } from '@tt/domain';
-import { notImplemented } from '../internal/not-implemented';
+import { computed, inject, Injectable, type Signal } from '@angular/core';
+import {
+  createId,
+  durationOf,
+  keepableUntil,
+  keepIdleTime,
+  reopenEntry,
+  startTimer,
+  type EntryId,
+  type IdleAction,
+  type IdleStopReason,
+  type IsoUtc,
+  type TimeEntry,
+} from '@tt/domain';
+import { DATABASE, type Repositories } from '../storage/database';
+import { watchSignal } from '../storage/watch-signal';
+import { CLOCK } from '../time/clock';
 
 /** Saved together with an idle stop; stays until answered or replaced by a newer one (ADR 0008). */
 export interface AwayNotice {
@@ -13,33 +27,145 @@ export interface AwayNotice {
   readonly returnedAt: IsoUtc | null;
 }
 
+/** A notice with what its choices need. */
+interface AwayState {
+  readonly notice: AwayNotice;
+  /** `null` if the entry is gone, or is no longer as the idle stop left it. */
+  readonly entry: TimeEntry | null;
+  /** The running entry, and those that ended after the stop. */
+  readonly others: readonly TimeEntry[];
+}
+
 /** State and choices of the "You were away" banner. Every choice removes the notice. */
 @Injectable({ providedIn: 'root' })
 export class AwayStore {
-  readonly notice: Signal<AwayNotice | null> = notImplemented();
+  private readonly database = inject(DATABASE);
+  private readonly clock = inject(CLOCK);
+  private readonly stored = watchSignal(readAwayState);
+
+  readonly notice: Signal<AwayNotice | null> = computed(
+    () => this.stored()?.notice ?? null,
+  );
   /**
    * Where "Keep" would end the entry: the domain's `keepableUntil` for
    * `returnedAt` (or now, while that is `null`). `null` hides Keep.
    */
-  readonly keepableUntil: Signal<IsoUtc | null> = notImplemented();
+  readonly keepableUntil: Signal<IsoUtc | null> = computed(() => {
+    const stored = this.stored();
+    return stored ? keepEnd(stored, this.clock.now()) : null;
+  });
 
-  /** Starts a new entry with the same project, task, note and billable flag. */
+  /**
+   * Starts a new entry with the same project, task, note and billable flag.
+   * If something is already running, it stays as it is and nothing starts.
+   */
   resume(): Promise<void> {
-    return notImplemented();
+    return this.answer(async ({ entry, others }, { entries, settings }) => {
+      if (!entry || others.some((other) => other.end === null)) {
+        return;
+      }
+      const { projectId, taskId, note, billable } = entry;
+      const { started } = startTimer(
+        null,
+        { projectId, taskId, note, billable },
+        this.clock.read(),
+        { id: createId(), settings: await settings.get() },
+      );
+      await entries.save([started]);
+    });
   }
 
   /** Counts the away time up to `keepableUntil`. Doesn't start or stop anything. */
   keep(): Promise<void> {
-    return notImplemented();
+    return this.answer((state, repos) => this.saveKept(state, repos));
   }
 
-  /** `'ask'` only: the same entry runs again. If another entry is running by now, does what `keep` does. */
+  /**
+   * `'ask'` only: the same entry runs again. If another entry was started since
+   * the stop, does what `keep` does, so no time is counted twice.
+   */
   keepGoing(): Promise<void> {
-    return notImplemented();
+    return this.answer(async (state, repos) => {
+      const { notice, entry, others } = state;
+      if (notice.action !== 'ask') {
+        throw new Error("Keep going is only available with idleAction 'ask'");
+      }
+      const now = this.clock.read();
+      if (
+        others.some((other) => other.end === null || durationOf(other, now) > 0)
+      ) {
+        await this.saveKept(state, repos);
+      } else if (entry) {
+        await repos.entries.save([reopenEntry(entry, now)]);
+      }
+    });
   }
 
   /** Leaves the entry as it was stopped. */
   dismiss(): Promise<void> {
-    return notImplemented();
+    return this.answer(async () => undefined);
   }
+
+  /**
+   * Runs `choice` and removes the notice in one transaction. Does nothing if
+   * the stored notice is not the one on screen: another tab answered it, or a
+   * newer stop replaced it and the user hasn't seen that question yet.
+   */
+  private answer(
+    choice: (state: AwayState, repos: Repositories) => Promise<void>,
+  ): Promise<void> {
+    const shown = this.notice();
+    return this.database.write(async (repos) => {
+      const state = await readAwayState(repos);
+      if (
+        !state ||
+        state.notice.entryId !== shown?.entryId ||
+        state.notice.stoppedAt !== shown.stoppedAt
+      ) {
+        return;
+      }
+      await choice(state, repos);
+      await repos.state.saveAwayNotice(null);
+    });
+  }
+
+  private async saveKept(
+    state: AwayState,
+    { entries }: Repositories,
+  ): Promise<void> {
+    const end = keepEnd(state, this.clock.read());
+    if (state.entry && end) {
+      await entries.save([keepIdleTime(state.entry, end)]);
+    }
+  }
+}
+
+function keepEnd(
+  { notice, entry, others }: AwayState,
+  now: IsoUtc,
+): IsoUtc | null {
+  return entry && keepableUntil(entry, others, notice.returnedAt ?? now);
+}
+
+async function readAwayState({
+  entries,
+  state,
+}: Repositories): Promise<AwayState | null> {
+  const notice = await state.awayNotice();
+  if (!notice) {
+    return null;
+  }
+  const entry = await entries.get(notice.entryId);
+  const running = await entries.running();
+  const ended = (await entries.endedAfter(notice.stoppedAt)).filter(
+    (other) => other.id !== notice.entryId,
+  );
+  return {
+    notice,
+    entry:
+      entry?.end === notice.stoppedAt && entry.stopReason === notice.reason
+        ? entry
+        : null,
+    others: running ? [running, ...ended] : ended,
+  };
 }

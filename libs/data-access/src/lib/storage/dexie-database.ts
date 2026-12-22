@@ -1,5 +1,5 @@
 import type { TimeEntry } from '@tt/domain';
-import { liveQuery } from 'dexie';
+import { liveQuery, type Transaction } from 'dexie';
 import { Observable } from 'rxjs';
 import { latestById } from '../internal/latest-by-id';
 import type { Database, Repositories } from './database';
@@ -8,23 +8,27 @@ import { StintDb, type EntryRow } from './stint-db';
 /** `Database` on IndexedDB. Each instance is its own connection, like a browser tab. */
 export class DexieDatabase implements Database {
   private readonly db: StintDb;
-  private readonly repos: Repositories;
 
   constructor(
     name = 'stint',
     timezone = Intl.DateTimeFormat().resolvedOptions().timeZone,
   ) {
     this.db = new StintDb(name, timezone);
-    this.repos = createRepositories(this.db);
   }
 
   write<T>(work: (repos: Repositories) => Promise<T>): Promise<T> {
-    return this.db.transaction('rw', this.db.tables, () => work(this.repos));
+    return this.db.transaction('rw', this.db.tables, (transaction) =>
+      work(createRepositories(transaction)),
+    );
   }
 
   watch<T>(query: (repos: Repositories) => Promise<T>): Observable<T> {
     return new Observable<T>((subscriber) =>
-      liveQuery(() => query(this.repos)).subscribe(subscriber),
+      liveQuery(() =>
+        this.db.transaction('r', this.db.tables, (transaction) =>
+          query(createRepositories(transaction)),
+        ),
+      ).subscribe(subscriber),
     );
   }
 
@@ -33,7 +37,13 @@ export class DexieDatabase implements Database {
   }
 }
 
-function createRepositories(db: StintDb): Repositories {
+/**
+ * Bound to one transaction. Dexie would also find the current transaction by
+ * itself, but it loses track after an `await` of a function that made no Dexie
+ * call, and the next write would then be saved on its own.
+ */
+function createRepositories(transaction: Transaction): Repositories {
+  const db = tablesOf(transaction);
   return {
     entries: {
       get: async (id) => {
@@ -98,6 +108,18 @@ function createRepositories(db: StintDb): Repositories {
         await db.state.put({ key: 'hints', value });
       },
     },
+  };
+}
+
+function tablesOf(
+  transaction: Transaction,
+): Pick<StintDb, 'projects' | 'tasks' | 'entries' | 'settings' | 'state'> {
+  return {
+    projects: transaction.table('projects'),
+    tasks: transaction.table('tasks'),
+    entries: transaction.table('entries'),
+    settings: transaction.table('settings'),
+    state: transaction.table('state'),
   };
 }
 

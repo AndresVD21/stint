@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import type { TimeEntry } from '@tt/domain';
 import { DATABASE } from '../storage/database';
+import { projectOf } from '../storage/project-of';
 import type { TimerGate, TimerState } from './timer-gate';
 
 /** `TimerGate` on the stored data: one transaction per change (ADR 0007). */
@@ -11,21 +12,18 @@ export class DatabaseTimerGate implements TimerGate {
   change(
     decide: (state: TimerState) => readonly TimeEntry[],
   ): Promise<TimeEntry | null> {
-    return this.database.write(async ({ entries, projects, settings }) => {
-      const running = await entries.running();
-      const runningProject =
-        running?.projectId === undefined
-          ? undefined
-          : await projects.get(running.projectId);
+    return this.database.write(async (repos) => {
+      const running = await repos.entries.running();
+      const runningProject = running && (await projectOf(running, repos));
 
       const changed = decide({
         running,
         ...(runningProject ? { runningProject } : {}),
-        settings: await settings.get(),
+        settings: await repos.settings.get(),
       });
-      await entries.save(changed);
+      await repos.entries.save(changed);
 
-      return entries.running();
+      return repos.entries.running();
     });
   }
 }

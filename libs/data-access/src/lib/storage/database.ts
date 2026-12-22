@@ -71,7 +71,10 @@ export interface Database {
    * transaction has nothing to do, so awaiting anything else ends it early.
    */
   write<T>(work: (repos: Repositories) => Promise<T>): Promise<T>;
-  /** Emits the result of `query`, and again whenever the data it read changes, in any tab. */
+  /**
+   * Emits the result of `query`, and again whenever the data it read changes, in any tab.
+   * `query` runs in one read transaction: await only repository calls.
+   */
   watch<T>(query: (repos: Repositories) => Promise<T>): Observable<T>;
 }
 
