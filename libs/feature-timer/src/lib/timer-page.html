@@ -1,0 +1,71 @@
+<h1 #title ttPageTitle tabindex="-1">Today</h1>
+
+@if (storageError()) {
+<tt-empty-state class="mt-6" heading="Stint can't save time here"
+  >This often happens in a private window or when site data is blocked. Open
+  Stint in a normal window, or allow site data, then reload.</tt-empty-state
+>
+} @else {
+<!-- The timer bar gives screen readers the same reading. -->
+<div class="mt-1 md:hidden" aria-hidden="true" [class.invisible]="!day()">
+  <!-- E2b: replace this span with tt-elapsed-display. -->
+  <span
+    class="font-mono text-timer font-normal tracking-tight whitespace-nowrap tabular-nums transition-colors duration-150"
+    [class]="isRunning() ? 'text-ink' : 'text-muted'"
+    >{{ elapsed() | duration }}</span
+  >
+</div>
+
+@if (day(); as day) {
+<tt-away-banner
+  [notice]="notice()"
+  [keepableUntil]="keepableUntil()"
+  [running]="isRunning()"
+  [timezone]="day.timezone"
+  [today]="day.today"
+  [saving]="answering()"
+  (chosen)="answer($event)"
+/>
+<p role="alert" [class]="failed() ? 'mt-3 text-subhead text-error' : 'sr-only'">
+  @if (failed()) { Couldn't save. Try again. }
+</p>
+@if (hint(); as hint) {
+<tt-idle-hint
+  class="mt-6"
+  [hint]="hint"
+  (enabled)="enableIdleDetection()"
+  (dismissed)="dismissHint(hint)"
+/>
+} @if (rows().length > 0) {
+<div class="mt-6 flex items-baseline justify-between border-b border-line pb-2">
+  <h2 class="text-body font-semibold md:text-subhead">Total today</h2>
+  <p class="font-mono text-title-2 font-medium text-ink tabular-nums">
+    {{ total() | duration }}
+  </p>
+</div>
+<ul>
+  @for (row of rows(); track row.entry.id) {
+  <li class="border-b border-line">
+    <tt-entry-row
+      [row]="row"
+      [groups]="groups()"
+      [timezone]="day.timezone"
+      [today]="day.today"
+      (assigned)="assign(row.entry.id, $event)"
+      (created)="createAndAssign(row.entry.id, $event)"
+    />
+  </li>
+  }
+</ul>
+} @else {
+<tt-empty-state class="mt-6" heading="Nothing tracked today">
+  <span class="max-md:hidden"
+    >Press Start or S. You can pick a task now or later.</span
+  >
+  <span class="md:hidden"
+    >Tap Start below. You can pick a task now or later.</span
+  >
+</tt-empty-state>
+} } @else {
+<tt-loading class="mt-6" />
+} }

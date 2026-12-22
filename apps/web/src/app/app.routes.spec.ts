@@ -2,6 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Route } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { FakeData } from '@tt/feature-timer';
 import { appRoutes } from './app.routes';
 
 const MISSING = 'appRoutes has no route with path "settings" yet';
@@ -48,7 +49,9 @@ describe('/settings route (E0)', () => {
   });
 
   it('renders the "Settings" heading when navigating to /settings', async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter(appRoutes)] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter(appRoutes), new FakeData().providers],
+    });
     const harness = await RouterTestingHarness.create();
 
     await harness.navigateByUrl('/settings');

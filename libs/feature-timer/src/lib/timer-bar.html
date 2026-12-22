@@ -1,0 +1,91 @@
+<section
+  aria-label="Timer"
+  class="fixed inset-x-3 bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+0.5rem)] z-30 flex min-h-14 flex-wrap items-center gap-2 rounded-float border border-line py-1.5 pr-1.5 pl-4 shadow-float max-md:material-bar md:static md:mx-auto md:max-w-5xl md:flex-nowrap md:gap-4 md:rounded-none md:border-0 md:px-8 md:pt-1 md:pb-4 md:shadow-none"
+>
+  <span
+    class="size-2 shrink-0 rounded-full"
+    [class]="
+      isRunning()
+        ? 'bg-signal motion-safe:animate-pulse'
+        : 'bg-muted opacity-40'
+    "
+    aria-hidden="true"
+  ></span>
+
+  @if (!storageError()) {
+  <tt-task-picker
+    [class.invisible]="!canStart()"
+    [groups]="groups()"
+    [selected]="task()"
+    [project]="project()"
+    [disabled]="!canStart()"
+    (picked)="pick($event)"
+    (created)="create($event)"
+  />
+  }
+
+  <!-- Always here: screen readers announce only what changes inside. -->
+  <p
+    role="alert"
+    [class]="
+      storageError()
+        ? 'min-w-0 flex-1 text-subhead text-error'
+        : failed()
+          ? 'order-first basis-full border-b border-line py-2 text-subhead text-error md:order-none md:max-w-48 md:basis-auto md:border-0 md:py-0'
+          : 'sr-only'
+    "
+  >
+    @if (storageError() || failed()) { Time can't be saved in this browser. }
+  </p>
+
+  <div
+    aria-live="polite"
+    [class]="
+      showAway()
+        ? 'order-first flex h-11 basis-full items-center border-b border-line md:order-none md:h-8 md:basis-auto md:border-0'
+        : 'sr-only'
+    "
+  >
+    @if (showAway()) {
+    <a
+      routerLink="/"
+      class="inline-flex h-full items-center rounded text-subhead font-medium whitespace-nowrap text-ink underline decoration-muted underline-offset-4 transition-colors duration-150 hover:decoration-ink"
+      >You were away</a
+    >
+    }
+  </div>
+
+  @if (!storageError() || isRunning()) {
+  <!-- E2b: replace this span with tt-elapsed-display. -->
+  <span
+    class="min-w-[7ch] text-right font-mono text-title-2 font-medium whitespace-nowrap tabular-nums transition-colors duration-150 md:text-timer md:font-normal md:tracking-tight"
+    [class]="isRunning() ? 'text-ink' : 'text-muted'"
+    [class.invisible]="!hasReading()"
+    >{{ elapsed() | duration }}</span
+  >
+  }
+
+  <button
+    type="button"
+    [ttButton]="isRunning() ? 'strong' : 'signal'"
+    size="timer"
+    aria-keyshortcuts="S"
+    [title]="isRunning() ? 'Stop' : 'Start'"
+    [disabled]="!isRunning() && !canStart()"
+    (click)="toggleTimer()"
+  >
+    <tt-icon
+      [name]="isRunning() ? 'stop' : 'play'"
+      [filled]="true"
+      class="*:size-5 md:*:size-4"
+    />
+    <span class="max-md:sr-only">{{ isRunning() ? 'Stop' : 'Start' }}</span>
+    <kbd
+      aria-hidden="true"
+      class="rounded-sm border border-current px-1 font-mono text-caption text-current max-md:hidden"
+      >S</kbd
+    >
+  </button>
+
+  <span class="sr-only" aria-live="polite">{{ announcement() }}</span>
+</section>

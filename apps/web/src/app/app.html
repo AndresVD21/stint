@@ -49,29 +49,14 @@
     </button>
   </header>
 
-  <!-- Timer bar: always visible. Running state and controls arrive in Phase 2. -->
-  <section
-    aria-label="Timer"
-    class="fixed inset-x-3 bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+0.5rem)] z-30 flex h-14 items-center gap-3 rounded-float border border-line px-4 shadow-float max-md:material-bar md:static md:mx-auto md:h-auto md:max-w-5xl md:gap-4 md:rounded-none md:border-0 md:px-8 md:pt-1 md:pb-5 md:shadow-none"
-  >
-    <span
-      class="size-2 shrink-0 rounded-full bg-muted opacity-40"
-      aria-hidden="true"
-    ></span>
-    <span class="min-w-0 flex-1 truncate text-subhead text-muted"
-      >No timer running</span
-    >
-    <span
-      class="font-mono text-title-2 font-medium tabular-nums text-muted md:text-timer md:font-normal md:tracking-tight"
-      >{{ 0 | duration }}</span
-    >
-  </section>
+  <!-- Always visible: the second header row when wide, floating above the tab bar when compact. -->
+  <tt-timer-bar />
 </div>
 
 <main
   id="main"
   tabindex="-1"
-  class="mx-auto max-w-5xl px-4 pt-6 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+6rem)] outline-none md:px-8 md:pt-10 md:pb-16"
+  class="mx-auto max-w-5xl px-4 pt-6 pb-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+8rem)] outline-none md:px-8 md:pt-10 md:pb-16"
 >
   <router-outlet />
 </main>

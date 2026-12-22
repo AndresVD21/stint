@@ -1,12 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { FakeData } from '@tt/feature-timer';
 import { App } from './app';
+import { providePageTitle } from './title-strategy';
 
 describe('App shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        providePageTitle(),
+        // Includes TIMER, as a FakeTimer.
+        new FakeData().providers,
+      ],
     }).compileComponents();
   });
 

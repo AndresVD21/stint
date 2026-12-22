@@ -1,0 +1,139 @@
+<h1 ttPageTitle>Settings</h1>
+
+@if (settings(); as settings) {
+<section aria-labelledby="idle-time" class="mt-6 max-w-prose">
+  <h2 id="idle-time" class="pb-3 text-title-2 font-semibold md:text-body">
+    Idle time
+  </h2>
+
+  <div class="border-t border-line py-5">
+    <label
+      for="idle-minutes"
+      class="block text-body font-medium md:text-subhead"
+      >Stop after</label
+    >
+    <div class="mt-2 flex items-center gap-3">
+      <input
+        id="idle-minutes"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        class="h-11 w-20 rounded border bg-paper px-3 text-right font-mono text-body text-ink tabular-nums transition-colors duration-150 md:h-8 md:text-subhead"
+        [class]="
+            minutesError() ? 'border-error' : 'border-muted hover:border-ink'
+          "
+        [value]="minutes()"
+        [attr.aria-invalid]="minutesError() ? 'true' : null"
+        [attr.aria-describedby]="
+            'idle-minutes-unit ' +
+            (minutesError() ? 'idle-minutes-error' : 'idle-minutes-hint')
+          "
+        (input)="onMinutesInput($any($event.target).value)"
+        (keydown.enter)="saveMinutes()"
+        (blur)="saveMinutes()"
+      />
+      <span id="idle-minutes-unit" class="text-body text-muted md:text-subhead"
+        >minutes without activity</span
+      >
+    </div>
+    @if (!minutesError()) {
+    <p id="idle-minutes-hint" class="mt-2 text-footnote text-muted">
+      From {{ min }} to {{ max }} minutes.
+    </p>
+    }
+    <p
+      id="idle-minutes-error"
+      aria-live="polite"
+      [class]="
+          minutesError()
+            ? 'mt-2 text-footnote font-medium text-error'
+            : 'sr-only'
+        "
+    >
+      {{ minutesError() }}
+    </p>
+  </div>
+
+  <fieldset #group class="border-t border-line py-5">
+    <!-- Floated: a legend otherwise sits on the border of its fieldset. -->
+    <legend class="float-left w-full text-body font-medium md:text-subhead">
+      When you've been away
+    </legend>
+    <div class="clear-both pt-1">
+      @for (action of actions; track action.value) {
+      <label class="flex min-h-11 items-start gap-3 py-2 md:min-h-8">
+        <input
+          type="radio"
+          name="idle-action"
+          class="mt-px size-5 shrink-0 accent-ink md:mt-0.5 md:size-4"
+          [value]="action.value"
+          [checked]="settings.idleAction === action.value"
+          [attr.aria-describedby]="'idle-action-' + action.value"
+          (change)="saveAction(action.value, group)"
+        />
+        <span>
+          <span class="block text-body md:text-subhead"
+            >{{ action.label }}</span
+          >
+          <span
+            [id]="'idle-action-' + action.value"
+            class="block text-footnote text-muted"
+            >{{ action.description }}</span
+          >
+        </span>
+      </label>
+      }
+    </div>
+    <p
+      aria-live="polite"
+      [class]="
+          actionFailed()
+            ? 'mt-1 text-footnote font-medium text-error'
+            : 'sr-only'
+        "
+    >
+      @if (actionFailed()) { Couldn't save. Try again. }
+    </p>
+  </fieldset>
+
+  <div
+    class="border-t border-line py-5 md:flex md:items-center md:justify-between md:gap-6"
+  >
+    <div>
+      <h3 class="text-body font-medium md:text-subhead">Idle detection</h3>
+      <div aria-live="polite" class="mt-1">
+        <p class="flex items-center gap-2 text-body md:text-subhead">
+          <span
+            class="size-2 shrink-0 rounded-full"
+            [class]="
+                capability() === 'granted' ? 'bg-ok' : 'border border-muted'
+              "
+            aria-hidden="true"
+          ></span>
+          {{ detection().state }}
+        </p>
+        <p class="mt-1 text-footnote text-pretty text-muted">
+          {{ detection().text }}
+        </p>
+      </div>
+    </div>
+    @if (capability() === 'prompt') {
+    <button
+      type="button"
+      ttButton="secondary"
+      class="mt-3 md:mt-0"
+      (click)="enableIdleDetection()"
+    >
+      Enable idle detection
+    </button>
+    }
+  </div>
+</section>
+} @else if (storageError()) {
+<tt-empty-state class="mt-6" heading="Stint can't save time here"
+  >This often happens in a private window or when site data is blocked. Open
+  Stint in a normal window, or allow site data, then reload.</tt-empty-state
+>
+} @else {
+<tt-loading class="mt-6" />
+}

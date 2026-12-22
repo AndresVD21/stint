@@ -6,7 +6,8 @@ import {
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ThemeService } from './theme';
-import { DurationPipe, Icon, type IconName } from '@tt/ui';
+import { TimerBar } from '@tt/feature-timer';
+import { Icon, type IconName } from '@tt/ui';
 
 interface NavItem {
   readonly path: string;
@@ -18,7 +19,7 @@ interface NavItem {
 
 @Component({
   selector: 'tt-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DurationPipe, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, TimerBar],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
