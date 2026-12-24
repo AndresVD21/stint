@@ -1,8 +1,22 @@
-// HANDS-ON E2a
-// Guide: docs/exercises/E2a-timer-store.md
-import { Injectable, type Signal } from '@angular/core';
-import type { NewEntryInput, Seconds, TimeEntry } from '@tt/domain';
+import {
+  computed,
+  inject,
+  Injectable,
+  signal,
+  type Signal,
+} from '@angular/core';
+import {
+  createId,
+  durationOf,
+  startTimer,
+  stopEntry,
+  type NewEntryInput,
+  type Seconds,
+  type TimeEntry,
+} from '@tt/domain';
 import type { Timer } from './timer';
+import { CLOCK } from '../time/clock';
+import { TIMER_GATE, TimerState } from './timer-gate';
 
 /**
  * The app's timer: which entry runs, how long it has run, and the commands
@@ -10,35 +24,70 @@ import type { Timer } from './timer';
  */
 @Injectable({ providedIn: 'root' })
 export class TimerStore implements Timer {
-  // HANDS-ON E2a
-  readonly running: Signal<TimeEntry | null> = notImplementedYet('running');
+  private readonly _running = signal<TimeEntry | null>(null);
+  readonly running: Signal<TimeEntry | null> = this._running.asReadonly();
 
-  // HANDS-ON E2a
-  readonly elapsed: Signal<Seconds> = notImplementedYet('elapsed');
+  readonly elapsed: Signal<Seconds> = computed(() => {
+    const current = this.running();
+    if (!current) {
+      return 0;
+    }
+    return durationOf(current, this.clock.now());
+  });
 
-  // HANDS-ON E2a
-  start(next?: NewEntryInput): Promise<void> {
-    return notImplementedYet('start', next);
+  private clock = inject(CLOCK);
+  private timerGate = inject(TIMER_GATE);
+
+  startNewTimer(state: TimerState, next?: NewEntryInput) {
+    const newTimer = startTimer(state.running, next || {}, this.clock.read(), {
+      ...state,
+      id: createId(),
+    });
+    if (newTimer.stopped) {
+      return [newTimer.started, newTimer.stopped];
+    }
+    return [newTimer.started];
   }
 
-  // HANDS-ON E2a
-  stop(): Promise<void> {
-    return notImplementedYet('stop');
+  async start(next?: NewEntryInput): Promise<void> {
+    const timerChange = await this.timerGate.change((state) => {
+      return this.startNewTimer(state, next);
+    });
+    this._running.set(timerChange);
   }
 
-  // HANDS-ON E2a
-  switch(next: NewEntryInput): Promise<void> {
-    return notImplementedYet('switch', next);
+  async stop(): Promise<void> {
+    const timerChange = await this.timerGate.change((state) => {
+      if (!state.running) {
+        return [];
+      }
+      return [
+        stopEntry(state.running, this.clock.read(), 'manual', {
+          settings: state.settings,
+          project: state.runningProject,
+        }),
+      ];
+    });
+
+    this._running.set(timerChange);
   }
 
-  // HANDS-ON E2a
+  async switch(next: NewEntryInput): Promise<void> {
+    const timerChange = await this.timerGate.change((state) => {
+      if (!state.running) {
+        return [];
+      }
+      return this.startNewTimer(state, next);
+    });
+    this._running.set(timerChange);
+  }
+
   sync(running: TimeEntry | null): void {
-    notImplementedYet('sync', running);
+    if (!running) {
+      this._running.set(null);
+      return;
+    } else {
+      this._running.set(running);
+    }
   }
-}
-
-/** Placeholder for the parts you haven't written. Delete it when nothing calls it. */
-function notImplementedYet(member: string, ...args: unknown[]): never {
-  void args; // so lint doesn't report the parameters as unused
-  throw new Error(`HANDS-ON E2a: not implemented yet (${member})`);
 }

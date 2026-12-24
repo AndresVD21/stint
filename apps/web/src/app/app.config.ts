@@ -3,7 +3,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { PendingTimer, provideDataAccess, TIMER } from '@tt/data-access';
+import { provideDataAccess, TIMER, TimerStore } from '@tt/data-access';
 import { appRoutes } from './app.routes';
 import { providePageTitle } from './title-strategy';
 
@@ -15,7 +15,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(appRoutes, withComponentInputBinding()),
     providePageTitle(),
     provideDataAccess(),
-    // Exercise E2a: PendingTimer until TimerStore is ready.
-    { provide: TIMER, useExisting: PendingTimer },
+    { provide: TIMER, useExisting: TimerStore },
   ],
 };

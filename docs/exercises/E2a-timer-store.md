@@ -317,3 +317,23 @@ Then set E2a to 🔍 in the [README](README.md) and ask: "angular-tutor, review 
 2. **A double click.** What happens if `start()` is called twice without waiting for the first? Predict it, then write a test. Is the result acceptable for Ana?
 
 ## Compare with (added after review)
+
+Your version changes `running` in two places: each command shows the gate's answer, and `sync` shows changes that come from elsewhere.
+
+### Alternative: only `sync` changes the screen
+
+```ts
+async stop(): Promise<void> {
+  await this.gate.change((state) => this.endRunning(state));
+  // Nothing else. The app watches the database and calls sync() with the new state.
+}
+```
+
+The app already watches the stored entry, so that other tabs stay up to date. A command could save and leave the showing to that.
+
+Trade-offs compared with your version:
+
+- **One way in.** `running` changes in a single place, for your own commands and for other tabs alike. There is less to keep consistent.
+- **What it costs.** After `await store.start()`, `running()` may still be `null` until the database reports the change. Ana could see a short delay after pressing Start, and code that reads `running()` right after a command would get the old entry. The store also stops being correct by itself: without something that calls `sync`, the screen never changes.
+
+Your version shows the saved entry as soon as the command finishes, and `sync` with the same entry afterwards does no harm. For a button that people expect to react at once, that is the better choice.

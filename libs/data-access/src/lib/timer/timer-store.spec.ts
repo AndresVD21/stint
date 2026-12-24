@@ -1,5 +1,4 @@
-// HANDS-ON E2a: the tests for docs/exercises/E2a-timer-store.md. Don't change them.
-// Run one criterion: pnpm exec nx run data-access:exercise -- -t A1
+// TimerStore spec (from exercise E2a: docs/exercises/E2a-timer-store.md).
 import { TestBed } from '@angular/core/testing';
 import {
   defaultSettings,

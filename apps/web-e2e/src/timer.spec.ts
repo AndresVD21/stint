@@ -61,8 +61,6 @@ test('U2: S does nothing in fields, with a modifier, or held down', async ({
 });
 
 test.describe('start, stop and switch', () => {
-  test.fixme(true, 'needs E2a');
-
   test('U1: by mouse, on every page', async ({ page, stint }) => {
     await stint.open(at('09:00'));
     await stint.start.click();
@@ -240,8 +238,6 @@ test.describe('start, stop and switch', () => {
 });
 
 test.describe('shortcuts', () => {
-  test.fixme(true, 'needs E2a');
-
   test('U2: S works on the page and on a focused button', async ({
     page,
     stint,
@@ -274,8 +270,6 @@ test.describe('shortcuts', () => {
 });
 
 test.describe('sleep and the timer bar', () => {
-  test.fixme(true, 'needs E2a');
-
   test('M2: after 47 minutes the timer is stopped, after 9 it runs', async ({
     page,
     stint,
@@ -371,8 +365,6 @@ test.describe('sleep and the timer bar', () => {
 });
 
 test.describe('two tabs', () => {
-  test.fixme(true, 'needs E2a');
-
   test('start in both: one entry runs, the other was switched', async ({
     context,
     page,

@@ -88,7 +88,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
 
     test('Today, the timer bar while it runs', async ({ page, stint }) => {
-      test.fixme(true, 'needs E2a');
       await stint.open(at('12:00'));
       await stint.start.click();
       await expect(stint.stop).toBeVisible();
