@@ -20,12 +20,15 @@
 
   /* Signal — running state and primary action only */
   --color-signal: oklch(0.57 0.19 36); /* 4.7:1 as text; on-signal 4.7:1 */
+  --color-signal-strong: oklch(
+    0.52 0.18 36
+  ); /* hover and press of a signal fill; on-signal 5.8:1 */
   --color-signal-soft: oklch(0.93 0.05 38);
   --color-on-signal: oklch(0.99 0.005 85);
 
   /* Status */
-  --color-ok: oklch(0.62 0.13 150);
-  --color-error: oklch(0.58 0.19 27);
+  --color-ok: oklch(0.62 0.13 150); /* 3.3:1: dots only, never text */
+  --color-error: oklch(0.56 0.19 27); /* 4.9:1 on paper, 4.6:1 on surface */
 
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -85,11 +88,12 @@
   --color-ink: oklch(0.94 0.008 85); /* 15.3:1 */
 
   --color-signal: oklch(0.7 0.17 40); /* 6.4:1 as text; on-signal 6.6:1 */
+  --color-signal-strong: oklch(0.75 0.16 40); /* on-signal 7.9:1 */
   --color-signal-soft: oklch(0.33 0.07 40);
   --color-on-signal: oklch(0.18 0.01 70);
 
   --color-ok: oklch(0.7 0.12 150);
-  --color-error: oklch(0.68 0.16 27);
+  --color-error: oklch(0.68 0.16 27); /* 5.9:1 on paper, 5.3:1 on surface */
 
   --shadow-float: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px oklch(0 0 0 / 0.35);
 }

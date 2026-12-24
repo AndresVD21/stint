@@ -11,7 +11,7 @@
 | **Timer** (core)          | Start / stop / switch. Task is optional: you can start "unassigned" and assign later. Survives page reloads and closed tabs. Shows elapsed time in the page and the browser tab title.                                    |
 | **Idle auto-stop** (core) | When you go idle, lock the screen, the computer sleeps or the browser is closed, the timer stops **at the moment you left**, so idle time is never billed. On return you see what happened and can resume with one click. |
 | **Projects**              | Name, color, client, hourly rate, currency, archived flag. Every task in the project bills at the project rate.                                                                                                           |
-| **Tasks**                 | Belong to a project and inherit its rate. Many projects active in parallel; you switch between their tasks during the day.                                                                                                |
+| **Tasks**                 | Belong to a project and inherit its rate, or stand alone as a **general task** at the default rate (ADR 0009). Many projects active in parallel; you switch between their tasks during the day.                           |
 | **Time entries**          | Start, end, task/project, note, billable flag. Manual add/edit/delete.                                                                                                                                                    |
 | **Totals**                | Time per task and project; per day, week, month and any custom date range.                                                                                                                                                |
 | **Billing**               | Amount = billable hours × effective rate, with optional rounding. Per project/client for a range. CSV export.                                                                                                             |
@@ -20,7 +20,7 @@
 ### Domain rules (confirmed — every agent builds the same thing)
 
 - **One running timer at a time** ✅ confirmed. Starting a new one stops the current one. A running entry is one with `end = null`.
-- **Rates live on the project** ✅ confirmed. Effective rate = `project.rate ?? settings.defaultRate`. All tasks of a project bill the same. Entries with no project use the default rate. (A per-task override can be added later as an ADR if ever needed.)
+- **Rates live on the project** ✅ confirmed. Effective rate = `project.rate ?? settings.defaultRate`. All tasks of a project bill the same. Entries with no project (unassigned, or on a general task) use the default rate. (A per-task override can be added later as an ADR if ever needed.)
 - **The rate is snapshotted onto the entry when it stops**, so changing a project rate later does not rewrite past invoices. (Editing an entry can re-apply the current rate on request.)
 - **Integers only** ✅ confirmed: durations in seconds, money in cents (minor units). No floating-point money.
 - **Store timestamps in UTC (ISO strings); bucket by the user's local day** ✅ confirmed. An entry that crosses midnight is split across the two days in reports.
@@ -31,7 +31,7 @@
 
 ```ts
 Project   { id, name, color, client?, hourlyRateCents?, currency, archived, createdAt }
-Task      { id, projectId, name, archived, createdAt }
+Task      { id, projectId?, name, archived, createdAt }   // no projectId = general task
 TimeEntry { id, projectId?, taskId?, start, end | null, note?, billable, rateCentsSnapshot?,
             lastActiveAt?,                                   // heartbeat while running
             stopReason?: 'manual' | 'switch' | 'idle' | 'locked' | 'sleep' | 'closed' }
@@ -106,8 +106,8 @@ A web page cannot directly see "the screen turned off". We combine four signals;
 | **In-app activity** (pointer, keys, focus)                    | Activity inside the app only                                                      | All                     | Only refreshes `lastActiveAt`; never stops the timer on its own, because you are often working in other apps while the tab is in the background        |
 
 - **Limitation, stated plainly:** in Safari/Firefox, a screen that turns off _without_ the computer sleeping can't be detected; the app shows a one-time tip there ("use Chrome/Edge, or the installed app, for full idle detection"). If full OS-level idle on every browser ever matters, a desktop wrapper (Tauri) is the fix; that would be a future ADR.
-- **On return** a banner says e.g. _"Timer stopped at 14:32 — screen locked for 47 min."_ with **Resume** (new entry, same task) and **Keep the 47 min** (extends the entry to now). With `idleAction: 'ask'` the entry is paused in that state until you choose.
-- **Where the code lives:** pure rules (`resolveIdle(entry, signal, now, settings)` → ended entry) in `libs/domain`; the `ActivityMonitor` service (IdleDetector, heartbeat, visibility, persistence) in `libs/data-access`, behind an interface so tests can inject a fake; the banner in `feature-timer`.
+- **On return** a banner says e.g. _"Write proposal stopped at 14:32. Screen locked for 47 min."_ with **Resume** (new entry, same task) and **Keep the 47 min** (extends the entry to the moment you came back, or to the start of the next entry if that is earlier). With `idleAction: 'ask'` the entry is also ended at once, and the banner adds **Keep going**, which runs the same entry again (ADR 0008).
+- **Where the code lives:** pure rules (`resolveIdle(entry, signal, now, settings)` → ended entry) in `libs/domain`; the `ActivityMonitor` service (IdleDetector, heartbeat, visibility, persistence) in `libs/data-access`, behind an interface so unit tests can inject a fake (e2e tests replace the browser's `IdleDetector` instead); the banner in `feature-timer`.
 
 ---
 
@@ -180,9 +180,9 @@ Each agent is a Claude Code subagent in `.claude/agents/`. The main session acts
 **Goal:** start/stop/switch, optional task, survives reload, and never counts idle time. This is the first useful version.
 
 - `CLOCK` token + `now` signal ticking every second (only while a timer runs).
-- `TimerStore`: `running = signal<TimeEntry | null>`, `elapsed = computed(...)`, `start(taskId?)`, `stop()`, `switch(taskId)`.
+- `TimerStore`: `running = signal<TimeEntry | null>`, `elapsed = computed(...)`, `start(next?: NewEntryInput)`, `stop()`, `switch(next)`.
 - IndexedDB repository (Dexie); running entry persisted immediately on start.
-- Timer bar component: task picker (searchable; "no task" allowed), big elapsed display, start/stop button, keyboard shortcut (e.g. `Space`/`S`).
+- Timer bar component: task picker (searchable; "no task" allowed; creates general tasks by name), big elapsed display, start/stop button, keyboard shortcuts (`S` start/stop, `⌘K` picker; not `Space`, which presses the focused button).
 - Today's entries list under the timer, with daily total.
 - Tab title shows elapsed while running (`effect` + `Title`).
 - Assign a task to an unassigned entry afterwards.
@@ -190,9 +190,9 @@ Each agent is a Claude Code subagent in `.claude/agents/`. The main session acts
 - "You were away" banner with **Resume** / **Keep the time**; idle-stopped entries marked in the list.
 - Settings: idle threshold (default 10 min) and action (stop / ask).
 
-**Concepts:** `signal`, `computed`, `effect`, `linkedSignal` (task picker selection that resets when the project changes), `input()`/`output()`/`model()`, `DestroyRef`, `inject()`, `toSignal` (Dexie `liveQuery` and `IdleDetector` events → signals), injection tokens for swappable browser APIs, `@for` with `track`, `@let`, Angular Aria combobox for the task picker.
+**Concepts:** `signal`, `computed`, `effect`, `linkedSignal` (task picker selection that follows the running entry), `input()`/`output()`/`model()`, `DestroyRef`, `inject()`, `toSignal` (Dexie `liveQuery` and `IdleDetector` events → signals), injection tokens for swappable browser APIs, `@for` with `track`, `@let`, Angular Aria combobox for the task picker.
 **🛠 You build:** E2a · the core of `TimerStore` (signals, `computed` elapsed, start/stop/switch). E2b · the tab-title `effect` and the elapsed display component with `input()`.
-**Lead agents:** domain-engineer (idle rules), data-engineer → ui-engineer, qa-engineer (Playwright clock to fake sleep gaps; fake `ActivityMonitor` for idle/locked).
+**Lead agents:** domain-engineer (idle rules), data-engineer → ui-engineer, qa-engineer (Playwright clock to fake sleep gaps; a fake `IdleDetector` in the page for idle/locked).
 
 ### Phase 3 — Projects & Tasks
 
@@ -200,8 +200,9 @@ Each agent is a Claude Code subagent in `.claude/agents/`. The main session acts
 
 - Projects list + detail (`/projects/:id` bound straight to an input), create/edit/archive, color, client, hourly rate, currency.
 - Tasks inside a project (they bill at the project rate), archive.
+- Move a general task into a project. **Open question for the Phase 3 spec:** what happens to its past entries (keep them general at their saved rate, or move them too, and at which rate)?
 - Changing a project rate asks whether to apply it to _unbilled past entries_ too (default: only new entries).
-- Task picker in the timer groups tasks by project; recent tasks first.
+- Task picker in the timer groups tasks by project (grouping and general tasks exist since Phase 2); recent tasks first.
 - Project totals (today / this week) on the list.
 
 **Concepts:** **Signal Forms** (experimental — compare with typed Reactive Forms in the learning note), route input binding, `resource()` for async loads, functional route guards (unsaved changes), `@defer` for heavy dialogs.

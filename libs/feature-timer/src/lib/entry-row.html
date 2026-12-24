@@ -1,0 +1,107 @@
+@let entry = row();
+<!-- Large text makes the container narrow in rem: then duration and Assign get lines of their own. -->
+<div class="@container">
+  <div
+    class="grid grid-cols-[0.5rem_minmax(0,1fr)_auto_auto] gap-x-3 py-3 @max-2xs:grid-cols-[0.5rem_minmax(0,1fr)] md:min-h-11 md:grid-cols-[0.5rem_minmax(0,1fr)_auto_7rem_5.5rem] md:items-center md:gap-x-4 md:py-2"
+  >
+    <span class="flex h-5.5 items-center md:h-auto" aria-hidden="true">
+      @if (entry.project; as project) {
+      <span
+        class="size-2 shrink-0 rounded-full"
+        [style.background-color]="project.color"
+      ></span>
+      } @else if (isGeneral()) {
+      <span class="size-2 shrink-0 rounded-full border border-muted"></span>
+      }
+    </span>
+
+    <!-- Compact: the parts are cells of the row's grid. Wide: one cell, side by side. -->
+    <div class="contents md:flex md:min-w-0 md:items-center md:gap-2">
+      <div
+        class="col-start-2 row-start-1 min-w-0 md:flex md:items-baseline md:gap-2"
+      >
+        <p
+          #name
+          tabindex="-1"
+          class="line-clamp-2 rounded text-body font-medium wrap-break-word @max-2xs:line-clamp-none md:block md:truncate md:text-subhead"
+          [class.text-muted]="unassigned()"
+        >
+          {{ entry.task?.name ?? 'No task' }}
+        </p>
+        @if (entry.project || isGeneral()) {
+        <p
+          class="truncate text-subhead text-muted @max-2xs:wrap-break-word @max-2xs:whitespace-normal md:max-w-48 md:shrink-0"
+        >
+          {{ entry.project?.name ?? 'General task' }}
+        </p>
+        }
+      </div>
+      @if (unassigned()) {
+      <div
+        class="col-start-3 row-span-3 row-start-1 -mt-2.75 @max-2xs:col-start-2 @max-2xs:row-span-1 @max-2xs:row-start-5 @max-2xs:mt-0 @max-2xs:-mb-2 @max-2xs:-ml-2 md:mt-0"
+      >
+        <button
+          #assignButton
+          type="button"
+          ttButton="quiet"
+          size="inline"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="assigning()"
+          [attr.aria-label]="'Assign ' + range()"
+          (mousedown)="$event.preventDefault()"
+          (click)="toggleAssign()"
+        >
+          <span class="text-ink">Assign</span>
+        </button>
+      </div>
+      }
+    </div>
+
+    <p
+      class="col-start-2 row-start-3 text-footnote text-muted empty:hidden md:col-start-3 md:row-start-1 md:text-right"
+    >
+      @if (startedEarlier(); as text) { {{ text }} } @if (startedEarlier() &&
+      (isRunning() || stopLabel())) { · } @if (isRunning()) {
+      <span class="font-medium text-signal">Running</span>
+      } @else if (stopLabel(); as text) { {{ text }} }
+    </p>
+
+    <p
+      class="col-start-2 row-start-2 font-mono text-footnote whitespace-nowrap text-muted tabular-nums md:col-start-4 md:row-start-1 md:text-right"
+    >
+      <span class="sr-only">From</span> {{ range() }}
+    </p>
+
+    <p
+      class="col-start-4 row-start-1 text-right font-mono @max-2xs:col-start-2 @max-2xs:row-start-4 @max-2xs:text-left text-body whitespace-nowrap text-ink tabular-nums md:col-start-5 md:text-subhead"
+    >
+      <span class="sr-only">Duration</span> {{ entry.seconds | duration }}
+    </p>
+  </div>
+</div>
+
+<!-- Outside the container: some browsers would position the fixed dialog inside it. -->
+@if (assigning()) {
+<div
+  #dialog
+  role="dialog"
+  [attr.aria-label]="'Assign ' + range()"
+  class="fixed inset-x-3 bottom-[calc(var(--spacing-tabbar)+env(safe-area-inset-bottom)+0.5rem)] z-40 rounded-float border border-line bg-paper p-1.5 shadow-float md:absolute md:inset-x-auto md:left-19 md:z-10 md:flex md:max-h-(--room) md:w-112 md:flex-col"
+  [style.--room]="place().room + 'px'"
+  [class]="
+            place().above
+              ? 'md:bottom-full md:mb-1'
+              : 'md:top-full md:bottom-auto md:mt-1'
+          "
+>
+  <tt-task-picker
+    variant="assign"
+    class="min-h-0"
+    [heading]="'Assign ' + range()"
+    [groups]="groups()"
+    (closed)="onClosed()"
+    (picked)="assign($event)"
+    (created)="create($event)"
+  />
+</div>
+}

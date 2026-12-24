@@ -77,8 +77,9 @@ export interface StartTimerResult {
  * - `stopped`: `stopEntry(running, now, 'switch', { settings, project: runningProject })`
  *   when `running` is not null, else `null`. Always stop + start, even when the
  *   same task is already running.
- * Throws `Error` if `next.taskId` is set without `next.projectId`, or if
- * `running` is not actually running (`end !== null`).
+ * A `taskId` without `projectId` is a general task (ADR 0009). The function can't
+ * tell whether that task has a project; the caller copies both from the `Task`.
+ * Throws `Error` if `running` is not actually running (`end !== null`).
  */
 export function startTimer(
   running: TimeEntry | null,
@@ -86,9 +87,6 @@ export function startTimer(
   now: IsoUtc,
   ctx: StartTimerContext,
 ): StartTimerResult {
-  if (next.taskId !== undefined && !next.projectId) {
-    throw new Error('A taskId requires a projectId');
-  }
   if (running && running.end !== null) {
     throw new Error(`Entry ${running.id} is not running`);
   }
