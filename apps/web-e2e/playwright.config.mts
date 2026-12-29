@@ -7,6 +7,8 @@ const isCI = !!process.env['CI'];
 // getReadyUrl moves the address to the port the dev server task reported.
 const baseURL = process.env['BASE_URL'] || getReadyUrl('http://localhost:4200');
 
+const ALL_BROWSERS = ['**/timer.spec.ts', '**/sleep.spec.ts'];
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -28,23 +30,38 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     baseURL,
+    // Not UTC, so that local midnight and UTC midnight are different moments.
+    timezoneId: 'Europe/Berlin',
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
-  webServer: {
-    command: isCI
-      ? 'pnpm exec nx run web:serve-static'
-      : 'pnpm exec nx run web:serve',
-    url: getReadyUrl('http://localhost:4200'),
-    reuseExistingServer: true,
-    cwd: workspaceRoot,
-  },
-  // Chromium only for now. Firefox and WebKit are added in Phase 2, where idle detection
-  // behaves differently per browser (see docs/PLAN.md, "Idle detection").
+  // With BASE_URL, the app is already served there.
+  webServer: process.env['BASE_URL']
+    ? undefined
+    : {
+        command: isCI
+          ? 'pnpm exec nx run web:serve-static'
+          : 'pnpm exec nx run web:serve',
+        url: getReadyUrl('http://localhost:4200'),
+        reuseExistingServer: true,
+        cwd: workspaceRoot,
+      },
+  // Chromium runs everything. Firefox and WebKit have no IdleDetector and find sleep by
+  // the clock alone, so they run the timer and sleep tests (docs/phases/phase-2.md).
   projects: [
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+      testMatch: ALL_BROWSERS,
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testMatch: ALL_BROWSERS,
     },
   ],
 });

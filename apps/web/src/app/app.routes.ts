@@ -1,12 +1,14 @@
 import { Route } from '@angular/router';
+import { TimerPage } from '@tt/feature-timer';
 
-// Every page is lazy-loaded: each feature library becomes its own JS chunk.
+// Pages are lazy-loaded: each feature library becomes its own JS chunk. Today is not,
+// because the shell already loads the same library for the timer bar.
 export const appRoutes: Route[] = [
   {
     path: '',
     pathMatch: 'full',
     title: 'Today · Stint',
-    loadComponent: () => import('@tt/feature-timer').then((m) => m.TimerPage),
+    component: TimerPage,
   },
   {
     path: 'projects',

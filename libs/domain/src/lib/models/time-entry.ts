@@ -14,7 +14,7 @@ export type IdleStopReason = Extract<
 export interface TimeEntry {
   readonly id: EntryId;
   readonly projectId?: ProjectId;
-  /** If set, `projectId` is set too (a task always belongs to a project). */
+  /** Without `projectId`, this is a general task (ADR 0009). Neither set: unassigned. */
   readonly taskId?: TaskId;
   readonly start: IsoUtc;
   /** `null` while running. At most one entry is running at a time. */
@@ -31,7 +31,7 @@ export interface TimeEntry {
 /** What the user chooses when starting a timer. */
 export interface NewEntryInput {
   readonly projectId?: ProjectId;
-  /** Requires `projectId`. */
+  /** Copy `projectId` from the same task; leave it out for a general task (ADR 0009). */
   readonly taskId?: TaskId;
   readonly note?: string;
   /** Default `true`. */

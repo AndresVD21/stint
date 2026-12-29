@@ -2,6 +2,8 @@
 
 **Status:** Accepted · **Date:** 2026-12-16 · **Phase:** 1 · **Refines:** PLAN section 2, "Idle detection" table
 
+> **Amended by [ADR 0008](0008-away-notice.md) (2026-12-22):** with `idleAction: 'ask'` the ended entry is also saved at once, and the user is asked afterwards. Keep passes the moment the user came back (or the start of the next entry) as `now`, not the moment of the click. The end rules below are unchanged.
+
 ## Context
 
 Binding rule (PLAN section 1, decision 4): idle, locked, sleep and closed stop the timer **at the last moment of activity**. The section 2 table used `end = now - threshold` for a locked screen too. When the user locks the screen by hand, that cuts up to `threshold` minutes of real work (10 min by default, every lunch break), which breaks the binding rule. The table also gave no minimum for the sleep gap.

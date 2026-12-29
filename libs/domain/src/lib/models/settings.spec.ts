@@ -1,4 +1,4 @@
-import { defaultSettings } from './settings';
+import { defaultSettings, isValidIdleThreshold } from './settings';
 
 describe('defaultSettings', () => {
   it('returns the first-launch settings for the zone', () => {
@@ -26,4 +26,23 @@ describe('defaultSettings', () => {
       expect(() => defaultSettings(zone)).toThrow(RangeError);
     },
   );
+});
+
+describe('isValidIdleThreshold', () => {
+  it.each([2, 3, 10, 59, 60])('accepts %d', (minutes) => {
+    expect(isValidIdleThreshold(minutes)).toBe(true);
+  });
+
+  it.each([1, 61, 2.5, 59.9, 0, -2, NaN, Infinity, -Infinity])(
+    'rejects %d',
+    (minutes) => {
+      expect(isValidIdleThreshold(minutes)).toBe(false);
+    },
+  );
+
+  it('accepts the default threshold', () => {
+    expect(
+      isValidIdleThreshold(defaultSettings('UTC').idleThresholdMinutes),
+    ).toBe(true);
+  });
 });

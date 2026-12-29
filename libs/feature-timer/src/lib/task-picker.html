@@ -1,0 +1,163 @@
+<div>
+  @if (heading(); as heading) {
+  <p class="px-2 pt-1 pb-1.5 text-footnote font-semibold text-muted">
+    {{ heading }}
+  </p>
+  }
+  <!-- The clicks are for the mouse only: the input does the same with the keyboard. -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <div
+    class="flex h-11 items-center gap-2 rounded has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-signal md:has-[:focus-visible]:outline-offset-2 md:h-10"
+    [class]="
+      inBar() ? 'px-1.5 has-[:focus-visible]:-outline-offset-2 md:px-2 md:hover:bg-surface' : 'border border-muted px-3 has-[:focus-visible]:outline-offset-2'
+    "
+    (mousedown)="keepFocus($event)"
+    (click)="onFieldClick($event)"
+  >
+    <input
+      #field
+      #combobox="ngCombobox"
+      ngCombobox
+      type="text"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-label="Task"
+      [attr.aria-keyshortcuts]="inBar() ? 'Meta+K Control+K' : null"
+      class="h-full min-w-0 flex-1 truncate bg-transparent text-body text-ink outline-none placeholder:text-muted md:text-subhead"
+      [placeholder]="expanded() ? 'Find or create a task' : 'No task'"
+      [disabled]="disabled()"
+      [value]="text()"
+      (valueChange)="onTyped($event)"
+      [expanded]="expanded()"
+      (expandedChange)="onExpandedChange($event)"
+    />
+    @if (inBar()) { @if (!expanded() && project(); as project) {
+    <span
+      class="flex max-w-48 items-center gap-2 text-subhead text-muted max-lg:hidden"
+    >
+      <span
+        class="size-2 shrink-0 rounded-full"
+        [style.background-color]="project.color"
+        aria-hidden="true"
+      ></span>
+      <span class="truncate">{{ project.name }}</span>
+    </span>
+    }
+    <kbd
+      aria-hidden="true"
+      class="shrink-0 rounded-sm border border-line px-1 font-mono text-caption text-muted max-md:hidden"
+      >{{ shortcut }}</kbd
+    >
+    }
+    <tt-icon
+      name="chevron"
+      [size]="20"
+      class="text-muted"
+      [class.rotate-180]="expanded()"
+    />
+  </div>
+</div>
+
+<ng-template ngComboboxPopup [combobox]="combobox">
+  <div
+    class="overflow-y-auto overscroll-contain"
+    [class]="
+      inBar()
+        ? 'absolute inset-x-0 bottom-full z-40 mb-2 max-h-[min(20rem,40dvh)] rounded-float border border-line bg-paper p-1.5 shadow-float md:inset-x-auto md:top-full md:bottom-auto md:left-0 md:mt-1 md:mb-0 md:max-h-[min(24rem,60dvh)] md:w-112'
+        : 'max-h-[min(20rem,40dvh)] md:max-h-[min(24rem,60dvh)]'
+    "
+    (mousedown)="keepFocus($event)"
+  >
+    <div aria-live="polite">
+      @if (query() && visible().length === 0) {
+      <p class="px-2 py-2 text-footnote wrap-anywhere text-muted">
+        No tasks match "{{ query() }}".
+      </p>
+      }
+    </div>
+
+    <div
+      #listbox="ngListbox"
+      ngListbox
+      ngComboboxWidget
+      aria-label="Tasks"
+      focusMode="activedescendant"
+      selectionMode="explicit"
+      [activeDescendant]="listbox.activeDescendant()"
+      [value]="selectedOptions()"
+      (valueChange)="onValueChange($event)"
+    >
+      @if (showNone()) {
+      <div
+        ngOption
+        #option="ngOption"
+        [value]="NONE"
+        class="flex min-h-11 cursor-default items-center gap-2 rounded px-2 text-body text-ink hover:bg-surface aria-selected:font-medium data-[active=true]:bg-surface data-[active=true]:outline-2 data-[active=true]:-outline-offset-2 data-[active=true]:outline-signal md:min-h-8 md:text-subhead"
+      >
+        <span class="w-4 shrink-0"></span>
+        <span class="min-w-0 flex-1 truncate">No task</span>
+        @if (option.selected()) {
+        <tt-icon name="check" [size]="16" />
+        }
+      </div>
+      } @for (group of visible(); track group.project?.id) {
+      <div role="group" [attr.aria-labelledby]="heading.id">
+        <div
+          #heading
+          [id]="listbox.id() + '-' + (group.project?.id ?? 'general')"
+          class="flex items-center gap-2 px-2 pt-3 pb-1 text-footnote font-semibold text-muted"
+        >
+          <span class="flex w-4 shrink-0 justify-center" aria-hidden="true">
+            @if (group.project; as project) {
+            <span
+              class="size-2 rounded-full"
+              [style.background-color]="project.color"
+            ></span>
+            }
+          </span>
+          <span class="min-w-0 truncate"
+            >{{ group.project?.name ?? 'General tasks' }}</span
+          >
+        </div>
+        @for (task of group.tasks; track task.id) {
+        <div
+          ngOption
+          #option="ngOption"
+          [value]="optionOf(task)"
+          class="flex min-h-11 cursor-default scroll-mt-9 items-center gap-2 rounded px-2 text-body text-ink hover:bg-surface aria-selected:font-medium data-[active=true]:bg-surface data-[active=true]:outline-2 data-[active=true]:-outline-offset-2 data-[active=true]:outline-signal md:min-h-8 md:text-subhead"
+        >
+          <span class="w-4 shrink-0"></span>
+          <span class="min-w-0 flex-1 truncate">{{ task.name }}</span>
+          @if (option.selected()) {
+          <tt-icon name="check" [size]="16" />
+          }
+        </div>
+        }
+      </div>
+      } @if (canCreate()) {
+      <div
+        ngOption
+        [value]="CREATE"
+        class="flex min-h-11 cursor-default items-center gap-2 px-2 text-body text-ink hover:bg-surface data-[active=true]:bg-surface data-[active=true]:outline-2 data-[active=true]:-outline-offset-2 data-[active=true]:outline-signal md:min-h-8 md:text-subhead"
+        [class]="
+            visible().length > 0
+              ? 'mt-1 rounded-b border-t border-line'
+              : 'rounded'
+          "
+      >
+        <span class="flex w-4 shrink-0 justify-center">
+          <tt-icon name="plus" [size]="16" />
+        </span>
+        <span class="min-w-0 flex-1 truncate">Create "{{ query() }}"</span>
+      </div>
+      }
+    </div>
+
+    @if (!query() && groups().length === 0) {
+    <p class="px-2 py-2 text-footnote text-muted">
+      Type a name to create your first task.
+    </p>
+    }
+  </div>
+</ng-template>

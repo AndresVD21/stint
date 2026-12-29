@@ -236,10 +236,54 @@ describe('startTimer', () => {
     ]);
   });
 
-  it('throws Error for a taskId without projectId', () => {
-    expect(() =>
-      startTimer(null, { taskId: 't1' }, NOW, { id: 'e9', settings: SETTINGS }),
-    ).toThrow(/projectId/);
+  it('starts a general task without a projectId key and stops it at the default rate', () => {
+    const { started } = startTimer(null, { taskId: 't1' }, NOW, {
+      id: 'e9',
+      settings: SETTINGS,
+    });
+    expect(started).toStrictEqual({
+      id: 'e9',
+      taskId: 't1',
+      start: NOW,
+      end: null,
+      lastActiveAt: NOW,
+      billable: true,
+    });
+    expect('projectId' in started).toBe(false);
+    expect(
+      stopEntry(started, '2026-12-16T13:00:00.000Z', 'manual', {
+        settings: SETTINGS,
+      }).rateCentsSnapshot,
+    ).toBe(5000);
+  });
+
+  it('switches from a project task to a general task', () => {
+    const { stopped, started } = startTimer(RUNNING, { taskId: 't2' }, NOW, {
+      id: 'e9',
+      settings: SETTINGS,
+      runningProject: PROJECT,
+    });
+    expect(stopped?.rateCentsSnapshot).toBe(8000);
+    expect(started.taskId).toBe('t2');
+    expect('projectId' in started).toBe(false);
+  });
+
+  it('ends the old entry at its own start when now is before it (clock moved back)', () => {
+    const earlier = '2026-12-16T08:00:00.000Z';
+    const { stopped, started } = startTimer(RUNNING, {}, earlier, {
+      id: 'e9',
+      settings: SETTINGS,
+      runningProject: PROJECT,
+    });
+    expect(stopped).toEqual({
+      ...RUNNING,
+      end: RUNNING.start,
+      stopReason: 'switch',
+      rateCentsSnapshot: 8000,
+    });
+    expect(started.start).toBe(earlier);
+    expect(started.lastActiveAt).toBe(earlier);
+    expect(started.end).toBeNull();
   });
 
   it('throws Error when the "running" entry has ended', () => {

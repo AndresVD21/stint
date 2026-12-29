@@ -6,7 +6,9 @@ import {
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ThemeService } from './theme';
-import { DurationPipe, Icon, type IconName } from '@tt/ui';
+import { TimerBar } from '@tt/feature-timer';
+import { Icon, type IconName } from '@tt/ui';
+import { TabTitle } from './tab-title';
 
 interface NavItem {
   readonly path: string;
@@ -18,12 +20,13 @@ interface NavItem {
 
 @Component({
   selector: 'tt-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DurationPipe, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, TimerBar],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
   protected readonly theme = inject(ThemeService);
+  protected readonly tabTitle = inject(TabTitle);
   protected readonly isDark = computed(() => this.theme.theme() === 'dark');
 
   protected readonly nav: readonly NavItem[] = [

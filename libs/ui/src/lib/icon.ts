@@ -1,7 +1,17 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export type IconName =
-  'clock' | 'folder' | 'list' | 'chart' | 'sliders' | 'moon';
+  | 'clock'
+  | 'folder'
+  | 'list'
+  | 'chart'
+  | 'sliders'
+  | 'moon'
+  | 'play'
+  | 'stop'
+  | 'chevron'
+  | 'check'
+  | 'plus';
 
 /**
  * The app's small line-icon set: 24 px grid, 1.75 px round stroke, drawn to
@@ -46,6 +56,21 @@ export type IconName =
         }
         @case ('moon') {
           <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />
+        }
+        @case ('play') {
+          <path d="M8 5.5v13l10.5-6.5z" />
+        }
+        @case ('stop') {
+          <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
+        }
+        @case ('chevron') {
+          <path d="M7 10l5 5 5-5" />
+        }
+        @case ('check') {
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        }
+        @case ('plus') {
+          <path d="M12 5.5v13M5.5 12h13" />
         }
       }
     </svg>
