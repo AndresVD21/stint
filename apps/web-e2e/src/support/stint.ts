@@ -37,7 +37,7 @@ export class Stint {
     this.bar = page.getByRole('region', { name: 'Timer', exact: true });
     this.picker = this.bar.getByRole('combobox', { name: 'Task' });
     this.options = page.getByRole('listbox', { name: 'Tasks' });
-    this.digits = this.bar.getByText(/^\d+:\d\d:\d\d$/);
+    this.digits = this.bar.getByRole('timer');
     this.start = this.bar.getByRole('button', { name: 'Start' });
     this.stop = this.bar.getByRole('button', { name: 'Stop' });
     this.rows = main.getByRole('listitem');

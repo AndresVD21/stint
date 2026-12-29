@@ -1,6 +1,5 @@
-// HANDS-ON E2b
-// Guide: docs/exercises/E2b-tab-title-and-elapsed-display.md
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { DurationPipe } from './duration.pipe';
 
 /**
  * The timer's digits, e.g. `0:42:07`.
@@ -11,12 +10,20 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 @Component({
   selector: 'tt-elapsed-display',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // HANDS-ON E2b
-  template: '',
+  host: {
+    class:
+      'font-mono tabular-nums whitespace-nowrap text-muted transition-colors duration-150 data-running:text-ink',
+    role: 'timer',
+    '[attr.data-running]': 'running() ? "" : null',
+  },
+  imports: [DurationPipe],
+  template: `
+    <span>
+      {{ seconds() | duration }}
+    </span>
+  `,
 })
 export class ElapsedDisplay {
-  constructor() {
-    // HANDS-ON E2b: delete this constructor when you start.
-    throw new Error('HANDS-ON E2b: not implemented yet (ElapsedDisplay)');
-  }
+  readonly seconds = input.required<number>();
+  readonly running = input(false);
 }

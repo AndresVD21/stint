@@ -1,5 +1,4 @@
-// HANDS-ON E2b: the TabTitle tests for docs/exercises/E2b-tab-title-and-elapsed-display.md.
-// Don't change them. Run one criterion: pnpm exec nx run web:exercise --filter=B1
+// TabTitle spec (from exercise E2b: docs/exercises/E2b-tab-title-and-elapsed-display.md).
 import { DOCUMENT, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FakeTimer, TIMER } from '@tt/data-access';

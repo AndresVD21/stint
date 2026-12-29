@@ -272,3 +272,25 @@ Then set E2b to 🔍 in the [README](README.md) and ask: "angular-tutor, review 
 2. **Same text, no work.** If you used a `computed` for the text, does the effect run again when the text comes out the same? Try it with `elapsed` changing while nothing runs, and explain the result.
 
 ## Compare with (added after review)
+
+Your effect does two things: it works out the text, and it sets the title.
+
+### Alternative: a `computed` for the text, an `effect` only to set it
+
+```ts
+private readonly text = computed(() => {
+  const page = this.pageTitle();
+  if (!this.timer.running()) return page;
+  return `${this.duration.transform(this.timer.elapsed())} · ${page}`;
+});
+
+constructor() {
+  effect(() => this.browserTitle.setTitle(this.text()));
+}
+```
+
+Trade-offs compared with your version:
+
+- **Each part has one job.** The rule "what should the title say?" is a value you can read and test without touching the browser. The effect is only the last step, which is all an effect should be.
+- **No repeated work.** If the text comes out the same, the effect doesn't run again.
+- **What it costs.** One more member and one more name, for a rule that fits on one line. Your version has everything in one place, which is easier to follow while the rule is this small. If the title later has to show more, such as the task's name, the `computed` starts to pay off.

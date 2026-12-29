@@ -17,7 +17,7 @@ import {
   TimerRuntime,
 } from '@tt/data-access';
 import type { Task } from '@tt/domain';
-import { Button, DurationPipe, Icon } from '@tt/ui';
+import { Button, DurationPipe, ElapsedDisplay, Icon } from '@tt/ui';
 import { newEntryFor } from './new-entry';
 import { isTimerKey, isPickerKey } from './shortcuts';
 import { TaskPicker } from './task-picker';
@@ -28,7 +28,7 @@ import { TaskPicker } from './task-picker';
  */
 @Component({
   selector: 'tt-timer-bar',
-  imports: [Button, DurationPipe, Icon, RouterLink, TaskPicker],
+  imports: [Button, Icon, RouterLink, TaskPicker, ElapsedDisplay],
   templateUrl: './timer-bar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents', '(document:keydown)': 'onKeydown($event)' },

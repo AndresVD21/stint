@@ -1,6 +1,8 @@
-// HANDS-ON E2b
-// Guide: docs/exercises/E2b-tab-title-and-elapsed-display.md
-import { Injectable } from '@angular/core';
+import { computed, effect, inject, Injectable } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { PAGE_TITLE } from './page-title';
+import { TIMER } from '@tt/data-access';
+import { DurationPipe } from '@tt/ui';
 
 /**
  * Keeps the browser tab's title up to date for as long as the app is open:
@@ -9,8 +11,18 @@ import { Injectable } from '@angular/core';
  */
 @Injectable({ providedIn: 'root' })
 export class TabTitle {
+  private readonly browserTitle = inject(Title);
+  private pageTitle = inject(PAGE_TITLE);
+  private timer = inject(TIMER);
+  private durationPipe = new DurationPipe();
+
+  private readonly text = computed(() => {
+    const page = this.pageTitle();
+    if (!this.timer.running()) return page;
+    return `${this.durationPipe.transform(this.timer.elapsed())} · ${page}`;
+  });
+
   constructor() {
-    // HANDS-ON E2b
-    throw new Error('HANDS-ON E2b: not implemented yet (TabTitle)');
+    effect(() => this.browserTitle.setTitle(this.text()));
   }
 }

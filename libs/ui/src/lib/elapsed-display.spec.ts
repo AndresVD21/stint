@@ -1,5 +1,4 @@
-// HANDS-ON E2b: the ElapsedDisplay tests for docs/exercises/E2b-tab-title-and-elapsed-display.md.
-// Don't change them. Run one criterion: pnpm exec nx run ui:exercise -- -t B3
+// ElapsedDisplay spec (from exercise E2b: docs/exercises/E2b-tab-title-and-elapsed-display.md).
 import { TestBed } from '@angular/core/testing';
 import { DurationPipe } from './duration.pipe';
 import { ElapsedDisplay } from './elapsed-display';

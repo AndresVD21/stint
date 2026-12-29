@@ -21,7 +21,13 @@ import {
   type HintId,
 } from '@tt/data-access';
 import { localDateOf, type EntryId, type Task } from '@tt/domain';
-import { DurationPipe, EmptyState, Loading, PageTitle } from '@tt/ui';
+import {
+  DurationPipe,
+  ElapsedDisplay,
+  EmptyState,
+  Loading,
+  PageTitle,
+} from '@tt/ui';
 import { AwayBanner, type AwayChoice } from './away-banner';
 import { EntryRow } from './entry-row';
 import { IdleHint } from './idle-hint';
@@ -37,6 +43,7 @@ import { IdleHint } from './idle-hint';
     IdleHint,
     Loading,
     PageTitle,
+    ElapsedDisplay,
   ],
   templateUrl: './timer-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

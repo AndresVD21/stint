@@ -8,6 +8,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ThemeService } from './theme';
 import { TimerBar } from '@tt/feature-timer';
 import { Icon, type IconName } from '@tt/ui';
+import { TabTitle } from './tab-title';
 
 interface NavItem {
   readonly path: string;
@@ -25,6 +26,7 @@ interface NavItem {
 })
 export class App {
   protected readonly theme = inject(ThemeService);
+  protected readonly tabTitle = inject(TabTitle);
   protected readonly isDark = computed(() => this.theme.theme() === 'dark');
 
   protected readonly nav: readonly NavItem[] = [
